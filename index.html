@@ -14,7 +14,7 @@
       --text: #1f2937;
       --muted: #6b7280;
       --rzp: #2563eb;
-      --wa: #16a34a;
+      --form: #16a34a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; }
@@ -77,7 +77,7 @@
     }
     .btn-outline { background: #fff7ed; color: var(--primary-dark); border: 1px solid #fdba74; }
     .btn-rzp { background: var(--rzp); color: white; }
-    .btn-wa { background: var(--wa); color: white; }
+    .btn-form { background: var(--form); color: white; }
 
     /* Built-in Audio Player List */
     .audio-list { display: none; flex-direction: column; gap: 0.75rem; margin: 0.8rem 0; text-align: left; }
@@ -87,16 +87,6 @@
     }
     .audio-card label { display: block; font-weight: 700; font-size: 0.88rem; color: #7c2d12; margin-bottom: 0.35rem; }
     .audio-card audio { width: 100%; height: 38px; outline: none; }
-
-    /* Custom Song Order Form */
-    .song-form { display: none; flex-direction: column; gap: 0.65rem; margin-top: 0.8rem; text-align: left; }
-    .song-form h4 { font-size: 0.98rem; color: #7c2d12; margin-bottom: 0.2rem; }
-    .song-form label { font-size: 0.82rem; font-weight: 700; color: #374151; }
-    .song-form input, .song-form select, .song-form textarea {
-      width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #fdba74;
-      border-radius: 8px; font-size: 0.88rem; outline: none; background: #fffaf5;
-    }
-    .song-form textarea { resize: vertical; min-height: 60px; }
 
     /* Modal */
     .modal {
@@ -138,7 +128,7 @@
 
   <header>
     <h1>प्रबुद्ध क्रिएशन</h1>
-    <p>सॅम्पल पहा / ऐका आणि सुरक्षित पेमेंट करून लगेच डिजिटल फाईल्स व कस्टम गाणी मिळवा</p>
+    <p>सॅम्पल पहा / ऐका आणि डिजिटल फाईल्स व कस्टम गाणी सहज मिळवा</p>
     <div class="nav-btns">
       <a href="#engagement">साखरपुडा PSD</a>
       <a href="#wedding">लग्नपत्रिका PSD</a>
@@ -242,7 +232,7 @@
       </div>
     </div>
 
-    <!-- 5. Custom AI Marathi Song (Built-in Player + WhatsApp Form) -->
+    <!-- 5. Custom AI Marathi Song (Direct Google Form Link) -->
     <h2 class="section-title" id="song">कस्टम AI मराठी गाणी</h2>
     <div class="grid">
       <div class="card">
@@ -251,15 +241,15 @@
              onclick="openPreview('song')">
         <div id="fb-song" class="card-banner" style="display:none;" onclick="openPreview('song')">🎵</div>
         <div class="card-body">
-          <span class="badge">कस्टम ऑडिओ | WhatsApp पेमेंट</span>
+          <span class="badge">कस्टम ऑडिओ | फॉर्म भरा</span>
           <h3>वाढदिवस / लग्न AI मराठी गाणे</h3>
-          <p>तुमच्या किंवा खास व्यक्तीच्या नावाने ओरिजिनल मराठी गाणे तयार करून घ्या. आधी इथेच सॅम्पल ऐका आणि फॉर्म भरून WhatsApp वर ऑर्डर करा.</p>
+          <p>तुमच्या किंवा खास व्यक्तीच्या नावाने ओरिजिनल मराठी गाणे तयार करून घ्या. आधी सॅम्पल ऐका आणि खालील फॉर्म भरा — पेमेंट WhatsApp वर घेतले जाईल.</p>
           <div class="price-row">
             <div><span class="price">₹299</span><span class="old-price">₹599</span></div>
           </div>
           <div class="btn-row">
             <button class="btn btn-outline" onclick="openPreview('song')">🎵 सॅम्पल ऐका</button>
-            <button class="btn btn-wa" onclick="openSongOrder()">WhatsApp वर ऑर्डर</button>
+            <a class="btn btn-form" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank">📝 फॉर्म भरा</a>
           </div>
         </div>
       </div>
@@ -267,7 +257,7 @@
 
   </div>
 
-  <!-- Modal: Image Gallery / Built-in Audio Player / Song Order Form -->
+  <!-- Modal: Image Gallery / Built-in Audio Player -->
   <div class="modal" id="previewModal">
     <div class="modal-content">
       <h3 id="modalTitle">सॅम्पल</h3>
@@ -286,46 +276,6 @@
       <!-- Built-in HTML5 Audio Player Area -->
       <div class="audio-list" id="audioList"></div>
 
-      <!-- Custom Song Order Form (Submits to WhatsApp) -->
-      <form class="song-form" id="songForm" onsubmit="submitSongOrder(event)">
-        <h4>🎵 गाण्यासाठी तुमची माहिती भरा:</h4>
-        <label>तुमचे नाव</label>
-        <input type="text" id="custName" placeholder="उदा. प्रबुद्ध धनगर" required>
-
-        <label>प्रसंग (Occasion)</label>
-        <select id="songOccasion" required>
-          <option value="वाढदिवस गाणे">वाढदिवस गाणे</option>
-          <option value="लग्न / साखरपुडा गाणे">लग्न / साखरपुडा गाणे</option>
-          <option value="गाव / ट्रिब्यूट गाणे">गाव / ट्रिब्यूट गाणे</option>
-          <option value="बिझनेस / शॉप जिंगल">बिझनेस / शॉप जिंगल</option>
-          <option value="इतर">इतर</option>
-        </select>
-
-        <label>गाण्यात घ्यायची नावे (कोणासाठी गाणे आहे)</label>
-        <input type="text" id="songNames" placeholder="उदा. अतुल आणि समृद्धी" required>
-
-        <label>म्युझिक स्टाईल</label>
-        <select id="songStyle">
-          <option value="आगरी-कोळी / ढोलकी बँजो">आगरी-कोळी / ढोलकी बँजो</option>
-          <option value="भावपूर्ण / स्लो मेलोडी">भावपूर्ण / स्लो मेलोडी</option>
-          <option value="डीजे / पार्टी स्टाईल">डीजे / पार्टी स्टाईल</option>
-          <option value="भक्तिगीत / भीमगीत">भक्तिगीत / भीमगीत</option>
-        </select>
-
-        <label>तुमचा WhatsApp नंबर</label>
-        <input type="tel" id="custPhone" placeholder="उदा. 9876543210" required>
-
-        <label>काही खास ओळी किंवा सूचना (ऐच्छिक)</label>
-        <textarea id="songNotes" placeholder="उदा. गावाचे नाव, तारीख किंवा खास गोष्ट..."></textarea>
-
-        <p style="font-size:0.82rem; color:#4b5563;">
-          पेमेंट प्रोसेस (₹299) WhatsApp वरच होईल. फॉर्म सबमिट करताच सर्व माहिती WhatsApp वर उघडेल.
-        </p>
-        <button type="submit" class="btn btn-wa" style="width:100%; padding:0.75rem; font-size:0.92rem;">
-          ✅ WhatsApp वर ऑर्डर पाठवा (₹299)
-        </button>
-      </form>
-
       <p id="modalDesc" style="font-size:0.85rem; color:#4b5563; margin-bottom:0.8rem;">
         सुरक्षित Razorpay पेमेंट पूर्ण होताच तुम्हाला Google Drive डाउनलोड लिंक लगेच मिळेल.
       </p>
@@ -339,8 +289,7 @@
   </footer>
 
   <script>
-    // === इथे तुमचा WhatsApp नंबर टाका (91 सहित, स्पेस किंवा + न देता) ===
-    const WHATSAPP_NUMBER = "91XXXXXXXXXX";
+    const GOOGLE_FORM_LINK = "https://forms.gle/nTP783dL7dhoD9nRA";
 
     const PRODUCTS = {
       engagement: {
@@ -432,7 +381,6 @@
       document.getElementById("modalTitle").innerText = p.title + " (सॅम्पल)";
 
       const audioList = document.getElementById("audioList");
-      const songForm = document.getElementById("songForm");
       const modalImg = document.getElementById("modalImg");
       const imgFallback = document.getElementById("imgFallback");
       const galleryNav = document.getElementById("galleryNav");
@@ -443,8 +391,6 @@
         modalImg.style.display = "none";
         imgFallback.style.display = "none";
         galleryNav.style.display = "none";
-        modalDesc.style.display = "none";
-        modalBtn.style.display = "none";
 
         audioList.innerHTML = p.audioSamples.map(item => `
           <div class="audio-card">
@@ -456,46 +402,22 @@
           </div>
         `).join("");
         audioList.style.display = "flex";
-        songForm.style.display = "flex";
+        modalDesc.innerText = "सॅम्पल ऐकून आवडल्यास खालील फॉर्म भरा. पेमेंट WhatsApp वर घेतले जाईल (₹299).";
+        modalBtn.style.display = "block";
+        modalBtn.style.background = "var(--form)";
+        modalBtn.innerText = "📝 ऑर्डर फॉर्म भरा (Google Form)";
+        modalBtn.href = GOOGLE_FORM_LINK;
       } else {
         audioList.style.display = "none";
-        songForm.style.display = "none";
-        modalDesc.style.display = "block";
+        modalDesc.innerText = "सुरक्षित Razorpay पेमेंट पूर्ण होताच तुम्हाला Google Drive डाउनलोड लिंक लगेच मिळेल.";
         modalBtn.style.display = "block";
+        modalBtn.style.background = "var(--rzp)";
         modalBtn.innerText = `Razorpay ने पेमेंट करा (${p.price})`;
         modalBtn.href = p.razorpay;
         updateGalleryView();
       }
 
       document.getElementById("previewModal").style.display = "flex";
-    }
-
-    function openSongOrder() {
-      openPreview("song");
-      document.getElementById("songForm").scrollIntoView({ behavior: "smooth" });
-    }
-
-    function submitSongOrder(event) {
-      event.preventDefault();
-      const name = document.getElementById("custName").value.trim();
-      const occasion = document.getElementById("songOccasion").value;
-      const songNames = document.getElementById("songNames").value.trim();
-      const style = document.getElementById("songStyle").value;
-      const phone = document.getElementById("custPhone").value.trim();
-      const notes = document.getElementById("songNotes").value.trim();
-
-      const msg =
-        `नमस्कार प्रबुद्ध क्रिएशन! मला कस्टम AI मराठी गाणे (₹299) बनवायचे आहे.\n\n` +
-        `👤 नाव: ${name}\n` +
-        `🎉 प्रसंग: ${occasion}\n` +
-        `📝 गाण्यातील नावे: ${songNames}\n` +
-        `🎶 म्युझिक स्टाईल: ${style}\n` +
-        `📱 WhatsApp नंबर: ${phone}\n` +
-        (notes ? `📌 खास सूचना: ${notes}\n` : ``) +
-        `\nकृपया पेमेंट डिटेल्स पाठवा.`;
-
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-      window.open(url, "_blank");
     }
 
     function changeSlide(step) {
