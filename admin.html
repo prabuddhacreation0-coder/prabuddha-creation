@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Panel | प्रबुद्ध क्रिएशन</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0f172a; color: #f8fafc; }
@@ -28,7 +29,10 @@
 <body>
 
 <header>
-  <h1>प्रबुद्ध क्रिएशन — Admin Panel</h1>
+ <div style="display:flex; align-items:center; gap:10px;">
+  <img src="logo.jpg" alt="Prabuddha Creation Logo" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #f59e0b; background:#fff;" />
+  <h1 style="margin:0; font-size:1.25rem; color:#f59e0b;">प्रबुद्ध क्रिएशन — Admin Panel</h1>
+</div>
   <div>
     <button id="logoutBtn" class="btn hidden" onclick="adminLogout()">लॉगआउट</button>
   </div>
