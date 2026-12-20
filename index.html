@@ -172,14 +172,47 @@
     }
     .price-row {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    /* स्पष्ट लाल तिरकी क्रॉस लाईन */
+    .old-price {
+      position: relative;
+      display: inline-block;
+      font-size: 1.05rem;
+      color: #6b7280;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .old-price::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      top: 50%;
+      border-top: 2.5px solid #dc2626;
+      transform: rotate(-10deg);
+    }
+    .btn .old-price {
+      color: #fff;
+      opacity: 0.9;
+      font-size: 0.92rem;
+      margin-right: 2px;
     }
     .price {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: #9a3412;
+    }
+    .discount-tag {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
     }
     .card-actions {
       display: flex;
@@ -313,8 +346,9 @@
           <div class="card-title">कस्टम AI मराठी गाणे</div>
           <div class="card-desc">लग्न, वाढदिवस, गाव किंवा खास व्यक्तीसाठी तुमच्या शब्दांत बनवलेले ओरिजिनल मराठी गाणे. आधी सॅम्पल ऐका आणि मग ऑर्डर करा!</div>
           <div class="price-row">
-            <span class="old-price">₹1,599</span>
+            <span class="old-price">₹1,499</span>
             <span class="price">₹599</span>
+            <span class="discount-tag">खास ऑफर!</span>
           </div>
           <div class="card-actions">
             <button class="btn btn-primary" onclick="openModal('song')">🎧 सॅम्पल गाणी ऐका</button>
@@ -333,12 +367,15 @@
           <div class="card-title">10 साखरपुडा निमंत्रण PSD पॅक</div>
           <div class="card-desc">Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 आकर्षक मराठी साखरपुडा निमंत्रण पत्रिकांचे पूर्ण लेयर्ड PSD पॅक.</div>
           <div class="price-row">
-            <span class="old-price">₹1,599</span>
-            <span class="price">₹599</span>
+            <span class="old-price">₹1,499</span>
+            <span class="price">₹500</span>
+            <span class="discount-tag">खास ऑफर!</span>
           </div>
           <div class="card-actions">
             <button class="btn btn-outline" onclick="openModal('sakharpuda')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
-            <a class="btn btn-primary" href="https://rzp.io/rzp/sXGU6Rw" target="_blank" rel="noopener">💳 आत्ताच खरेदी करा (Razorpay)</a>
+            <a class="btn btn-primary" href="https://rzp.io/rzp/sXGU6Rw" target="_blank" rel="noopener">
+              💳 आत्ताच खरेदी करा (<span class="old-price">₹1,499</span> ₹500)
+            </a>
           </div>
         </div>
       </div>
@@ -353,13 +390,7 @@
           <div class="card-title">100+ मराठी सुविचार PDF पॅक</div>
           <div class="card-desc">प्रेरणादायी, कौटुंबिक आणि संस्कारक्षम मराठी सुविचारांचा सुंदर संग्रह — सोशल मीडिया पोस्ट्स आणि वाचनासाठी उत्तम.</div>
           <div class="price-row">
-            <span class="old-price">₹399</span>
-            <span class="price">₹99</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-outline" onclick="openModal('sakharpuda')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
-            <a class="btn btn-primary" href="https://rzp.io/rzp/PbuDKPUM" target="_blank" rel="noopener">💳 आत्ताच खरेदी करा (Razorpay)</a>
-          </div>
+            <span class="price">उपलब्ध</span>
           </div>
           <div class="card-actions">
             <button class="btn btn-outline" onclick="openModal('suvichar')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
@@ -416,6 +447,9 @@
           <div class="price-row">
             <span class="price">चौकशी करा</span>
           </div>
+          <div class="card-actions">
+            <a class="btn btn-wa" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">📦 ऑर्डर / चौकशी करा</a>
+          </div>
         </div>
       </div>
 
@@ -439,6 +473,7 @@
     const PRODUCTS = {
       song: {
         title: "कस्टम AI मराठी गाणे (सॅम्पल)",
+        oldPrice: "₹1,499",
         price: "₹599",
         audioSamples: [
           { label: "🎵 कथोरे साहेब", src: "https://drive.google.com/file/d/1mE4hxJEgpE85DdYKBpy1S4S52yYW8qQy/preview" },
@@ -449,6 +484,7 @@
       },
       sakharpuda: {
         title: "10 साखरपुडा निमंत्रण PSD पॅक (सॅम्पल प्रिव्ह्यू)",
+        oldPrice: "₹1,499",
         price: "₹500",
         drivePreviews: [
           { label: "सॅम्पल १", src: "https://drive.google.com/file/d/10Qtd50NwTG_iM_iWlfPJ-DRipOEIipoq/preview" },
@@ -493,7 +529,7 @@
           `;
         });
         html += `
-          <p class="modal-note">सॅम्पल ऐकून आवडल्यास खालील फॉर्म भरा. पेमेंट WhatsApp वर घेतले जाईल (${item.price}).</p>
+          <p class="modal-note">सॅम्पल ऐकून आवडल्यास खालील फॉर्म भरा. पेमेंट WhatsApp वर घेतले जाईल (<span class="old-price">${item.oldPrice}</span> <strong>${item.price}</strong>).</p>
           <a class="btn btn-wa" style="width:100%;" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">
             📝 ऑर्डर फॉर्म भरा (Google Form)
           </a>
@@ -510,7 +546,7 @@
         html += `<p class="modal-note">${item.note}</p>`;
         html += `
           <a class="btn btn-primary" style="width:100%;" href="${item.payLink}" target="_blank" rel="noopener">
-            💳 आत्ताच खरेदी करा (${item.price})
+            💳 आत्ताच खरेदी करा (<span class="old-price">${item.oldPrice}</span> ${item.price})
           </a>
         `;
       } else if (item.textSamples && item.textSamples.length) {
