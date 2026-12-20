@@ -50,12 +50,14 @@
 </header>
 
 <div class="container">
+  <!-- Live Banner -->
   <div id="heroBanner" class="hero-banner">
     <h2 id="bannerTitle">प्रबुद्ध क्रिएशन डिजिटल स्टोअरमध्ये आपले स्वागत आहे!</h2>
     <p id="bannerText">साखरपुडा निमंत्रण PSD, मराठी सुविचार PDF आणि कस्टम AI गाणी — सर्वात कमी किमतीत.</p>
     <a id="bannerBtn" href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" class="btn">WhatsApp चॅनल जॉईन करा</a>
   </div>
 
+  <!-- Store Section -->
   <section id="storeSection">
     <h2>उपलब्ध डिजिटल प्रॉडक्ट्स</h2>
     <div id="productsGrid" class="grid">
@@ -63,6 +65,7 @@
     </div>
   </section>
 
+  <!-- Customer Orders Section -->
   <section id="ordersSection" class="hidden">
     <h2>माझ्या ऑर्डर्स</h2>
     <table>
@@ -81,6 +84,7 @@
   </section>
 </div>
 
+<!-- Customer Auth Modal -->
 <div id="authModal" class="modal hidden">
   <div class="modal-box">
     <h3 id="authTitle" style="margin-top:0;">ग्राहक लॉगिन</h3>
@@ -115,6 +119,54 @@
 
   let currentUser = null;
   let isSignup = false;
+
+  // Fallback products (जर Firebase रिकामे असेल तर हे लगेच दिसतील)
+  const fallbackProducts = [
+    {
+      id: "default-1",
+      title: "10 साखरपुडा निमंत्रण PSD पॅक",
+      category: "PSD Pack",
+      price: 500,
+      oldPrice: 1499,
+      description: "Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 प्रीमियम मराठी साखरपुडा निमंत्रण पत्रिका (Layered PSD).",
+      paymentUrl: "https://rzp.io/rzp/sXGU6Rw",
+      deliveryUrl: "https://drive.google.com/drive/folders/1rXRNch0L3TvqKhVR1FmCTjaUffS2rB1h?usp=drive_link",
+      btnText: "Razorpay ने खरेदी करा (₹500)"
+    },
+    {
+      id: "default-2",
+      title: "100+ मराठी सुविचार PDF पॅक",
+      category: "PDF Pack",
+      price: 99,
+      oldPrice: 299,
+      description: "आई-वडील, कुटुंब आणि प्रेरणादायी 110 निवडक मराठी सुविचारांचे आकर्षक PDF संकलन.",
+      paymentUrl: "",
+      deliveryUrl: "https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link",
+      btnText: "ऑर्डर करा (₹99)"
+    },
+    {
+      id: "default-3",
+      title: "कस्टम AI मराठी गाणे",
+      category: "Custom Song",
+      price: 499,
+      oldPrice: 999,
+      description: "लग्न, वाढदिवस किंवा कार्यक्रमासाठी तुमच्या नावाने व कथेनुसार तयार केलेले खास मराठी AI गाणे.",
+      paymentUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
+      deliveryUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
+      btnText: "गाण्यासाठी फॉर्म भरा"
+    },
+    {
+      id: "default-4",
+      title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक",
+      category: "Coming Soon",
+      price: 0,
+      oldPrice: null,
+      description: "लवकरच येत आहे! अपडेट्स आणि खास लॉन्च ऑफरसाठी WhatsApp चॅनल जॉईन करा.",
+      paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R",
+      deliveryUrl: "",
+      btnText: "WhatsApp वर अपडेट मिळवा"
+    }
+  ];
 
   window.openAuthModal = () => document.getElementById("authModal").classList.remove("hidden");
   window.closeAuthModal = () => {
@@ -160,6 +212,40 @@
   };
   window.logout = () => signOut(auth);
 
+  function renderProducts(list) {
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = "";
+    list.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const safeData = JSON.stringify({
+        id: p.id || "item",
+        title: p.title,
+        price: Number(p.price || 0),
+        deliveryUrl: p.deliveryUrl || ""
+      }).replace(/'/g, "&#39;");
+
+      const actionBtn = p.paymentUrl
+        ? `<a class="btn" style="flex:1;" href="${p.paymentUrl}" target="_blank">${p.btnText || "खरेदी करा"}</a>`
+        : `<button class="btn" style="flex:1;" onclick='placeOrder(${safeData})'>${p.btnText || "ऑर्डर करा"}</button>`;
+
+      card.innerHTML = `
+        <div>
+          <span class="badge">${p.category || "Digital"}</span>
+          <h3>${p.title}</h3>
+          <p style="font-size:0.88rem; color:#cbd5e1;">${p.description || ""}</p>
+          <div class="price">
+            ${p.price > 0 ? `${p.oldPrice ? `<span class="old-price">₹${p.oldPrice}</span>` : ""}₹${p.price}` : `<span style="color:#fbbf24; font-size:1rem;">लवकरच येत आहे</span>`}
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          ${actionBtn}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
   async function loadBanner() {
     try {
       const snap = await getDoc(doc(db, "settings", "banner"));
@@ -174,39 +260,17 @@
   }
 
   async function loadProducts() {
-    const grid = document.getElementById("productsGrid");
     try {
       const snap = await getDocs(collection(db, "products"));
       if (snap.empty) {
-        grid.innerHTML = `<p style="color:#94a3b8;">अजून कोणतेही प्रॉडक्ट जोडलेले नाहीत. <b>admin.html</b> वरून 'सर्व प्रॉडक्ट्स एकदाच अ‍ॅड करा' बटणावर क्लिक करा.</p>`;
+        renderProducts(fallbackProducts);
         return;
       }
-      grid.innerHTML = "";
-      snap.forEach((docSnap) => {
-        const p = docSnap.data();
-        const card = document.createElement("div");
-        card.className = "card";
-        const actionBtn = p.paymentUrl
-          ? `<a class="btn" style="flex:1;" href="${p.paymentUrl}" target="_blank">${p.btnText || "खरेदी करा"}</a>`
-          : `<button class="btn" style="flex:1;" onclick='placeOrder(${JSON.stringify({ id: docSnap.id, title: p.title, price: p.price, deliveryUrl: p.deliveryUrl || "" })})'>${p.btnText || "ऑर्डर करा"}</button>`;
-
-        card.innerHTML = `
-          <div>
-            <span class="badge">${p.category || "Digital"}</span>
-            <h3>${p.title}</h3>
-            <p style="font-size:0.88rem; color:#cbd5e1;">${p.description || ""}</p>
-            <div class="price">
-              ${p.price > 0 ? `${p.oldPrice ? `<span class="old-price">₹${p.oldPrice}</span>` : ""}₹${p.price}` : `<span style="color:#fbbf24; font-size:1rem;">लवकरच येत आहे</span>`}
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            ${actionBtn}
-          </div>
-        `;
-        grid.appendChild(card);
-      });
+      const list = [];
+      snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      renderProducts(list);
     } catch (e) {
-      grid.innerHTML = `<p style="color:#f87171;">प्रॉडक्ट्स लोड करताना त्रुटी: ${e.message}</p>`;
+      renderProducts(fallbackProducts);
     }
   }
 
