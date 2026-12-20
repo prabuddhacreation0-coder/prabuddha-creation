@@ -9,6 +9,8 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0f172a; color: #f8fafc; }
     header { background: #1e293b; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #f59e0b; background: #fff; }
     header h1 { margin: 0; font-size: 1.3rem; color: #f59e0b; }
     .container { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
     .hero-banner { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border: 1px solid #f59e0b; border-radius: 12px; padding: 24px 20px; text-align: center; margin-bottom: 24px; }
@@ -51,9 +53,9 @@
 <body>
 
 <header>
-  <div style="display:flex; align-items:center; gap:10px;">
-    <img src="logo.jpg" alt="Prabuddha Creation Logo" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #f59e0b; background:#fff;" />
-    <h1 style="margin:0; font-size:1.3rem; color:#f59e0b;">प्रबुद्ध क्रिएशन</h1>
+  <div class="brand">
+    <img src="logo.jpg" alt="Prabuddha Creation" onerror="this.style.display='none'" />
+    <h1>प्रबुद्ध क्रिएशन</h1>
   </div>
   <div id="authControls">
     <button type="button" class="btn btn-outline" id="storeNavBtn">स्टोअर</button>
@@ -124,10 +126,8 @@
     <form id="songOrderForm">
       <label>तुमचे पूर्ण नाव *</label>
       <input type="text" id="sfName" placeholder="उदा. राहुल पाटील" required />
-
       <label>WhatsApp मोबाईल नंबर *</label>
       <input type="tel" id="sfPhone" placeholder="उदा. 9876543210" required />
-
       <label>गाणे कशासाठी हवे आहे? *</label>
       <select id="sfOccasion" required>
         <option value="लग्न / साखरपुडा">लग्न / साखरपुडा</option>
@@ -135,13 +135,10 @@
         <option value="गावाचे / मंडळाचे गाणे">गावाचे / मंडळाचे गाणे</option>
         <option value="श्रद्धांजली / इतर">श्रद्धांजली / इतर</option>
       </select>
-
       <label>गाण्यात कोणती नावे घ्यायची आहेत? *</label>
       <input type="text" id="sfNamesInSong" placeholder="उदा. अतुल आणि समृद्धी" required />
-
       <label>गाण्याची कथा / खास माहिती</label>
       <textarea id="sfDetails" rows="3" placeholder="गाण्याची चाल, मूड (भावनिक/डीजे/रोमँटिक) किंवा इतर माहिती..."></textarea>
-
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button type="submit" class="btn" style="flex:1;">ऑर्डर सबमिट करा</button>
         <button type="button" class="btn btn-outline" id="closeSongFormBtn">रद्द करा</button>
@@ -150,7 +147,7 @@
   </div>
 </div>
 
-<!-- Multi-Image Gallery Preview Modal -->
+<!-- Preview Modal -->
 <div id="previewModal" class="modal hidden">
   <div class="modal-box preview-box" id="previewBox">
     <h3 id="previewTitle" style="margin-top:0; color:#fbbf24;">नमुना Preview</h3>
@@ -182,9 +179,7 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = initializeFirestore(app, {
-    experimentalForceLongPolling: true
-  });
+  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
   let currentUser = null;
   let isSignup = false;
@@ -247,7 +242,6 @@
 
   renderProducts(fallbackProducts);
 
-  // Navigation & Auth Listeners
   document.getElementById("storeNavBtn").addEventListener("click", () => showTab("store"));
   document.getElementById("ordersTabBtn").addEventListener("click", () => showTab("orders"));
   document.getElementById("loginBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("hidden"));
@@ -257,12 +251,8 @@
   document.getElementById("forgotPwLink").addEventListener("click", (e) => { e.preventDefault(); forgotCustomerPassword(); });
   document.getElementById("authSubmitBtn").addEventListener("click", submitEmailAuth);
   document.getElementById("pwToggleBtn").addEventListener("click", togglePw);
-
-  // Song Form Modal Listeners
   document.getElementById("closeSongFormBtn").addEventListener("click", () => document.getElementById("songFormModal").classList.add("hidden"));
   document.getElementById("songOrderForm").addEventListener("submit", handleSongFormSubmit);
-
-  // Preview Modal Listeners
   document.getElementById("closePreviewBtn").addEventListener("click", closePreview);
   document.getElementById("previewModal").addEventListener("click", closePreview);
   document.getElementById("previewBox").addEventListener("click", (e) => e.stopPropagation());
@@ -284,7 +274,7 @@
 
     const p = selectedSongProduct || fallbackProducts[2];
     const orderData = {
-      userId: currentUser ? currentUser.uid : "guest-" + Date.now(),
+      userId: currentUser ? currentUser.uid : "guest-" + phone,
       userEmail: currentUser ? `${currentUser.email} | ${name} (${phone})` : `${name} (${phone})`,
       productId: p.id || "song",
       productTitle: p.title,
@@ -295,18 +285,18 @@
       createdAtText: new Date().toLocaleString("en-IN")
     };
 
-    // 1. आधी ब्राउझरमध्ये लगेच सेव्ह करा
+    // Save locally without duplicates
     const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
-    localOrders.unshift(orderData);
-    localStorage.setItem("pc_orders", JSON.stringify(localOrders));
+    const exists = localOrders.some(o => o.userEmail === orderData.userEmail && o.orderDetails === orderData.orderDetails && o.productTitle === orderData.productTitle);
+    if (!exists) {
+      localOrders.unshift(orderData);
+      localStorage.setItem("pc_orders", JSON.stringify(localOrders));
+    }
 
-    // 2. Firebase ला बॅकग्राउंडमध्ये सेव्ह करा
-    addDoc(collection(db, "orders"), {
-      ...orderData,
-      createdAt: serverTimestamp()
-    }).catch((err) => console.log("Firebase background save error:", err.message));
+    // Save to Firebase in background
+    addDoc(collection(db, "orders"), { ...orderData, createdAt: serverTimestamp() })
+      .catch((err) => console.log("Firebase save error:", err.message));
 
-    // 3. लगेच फॉर्म बंद करून ऑर्डर दाखवा
     document.getElementById("songOrderForm").reset();
     document.getElementById("songFormModal").classList.add("hidden");
     alert("तुमची कस्टम गाण्याची ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nआता 'माझ्या ऑर्डर्स' मध्ये स्टेटस पहा.");
@@ -420,7 +410,7 @@
         </div>
       `;
 
-      if (p.category === "Custom Song" || p.song1 || p.songUrl) {
+      if (p.category === "Custom Song" || p.song1) {
         const audioBox = document.createElement("div");
         audioBox.className = "audio-box";
         audioBox.innerHTML = `
@@ -499,13 +489,22 @@
       }
     } catch (e) {}
 
-    if (allOrders.length === 0) {
+    // Remove duplicates
+    const seen = new Set();
+    const uniqueOrders = allOrders.filter((o) => {
+      const key = `${o.productTitle}-${o.orderDetails || ""}-${o.price}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    if (uniqueOrders.length === 0) {
       tbody.innerHTML = '<tr><td colspan="5">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
       return;
     }
 
     tbody.innerHTML = "";
-    allOrders.forEach((o) => {
+    uniqueOrders.forEach((o) => {
       const canDownload = o.status === "Completed" && o.deliveryUrl;
       tbody.innerHTML += `
         <tr>
