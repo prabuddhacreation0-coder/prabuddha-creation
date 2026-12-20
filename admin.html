@@ -333,27 +333,37 @@
     } catch (e) {}
 
     const seen = new Set();
-    const uniqueOrders = allOrders.filter((o) => {
-      const key = `${o.userEmail}-${o.productTitle}-${o.orderDetails || ""}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-
-    if (uniqueOrders.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4">अजून कोणतीही ऑर्डर नाही.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = "";
-    uniqueOrders.forEach((o) => {
+    const uniqueOrders.forEach((o) => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${o.userEmail || "-"}</td>
-        <td>${o.productTitle}<br><small style="color:#94a3b8;">${o.orderDetails || ""}</small></td>
+        <td>
+          ${o.productTitle}<br>
+          <small style="color:#94a3b8;">${o.orderDetails || ""}</small>
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" class="del-link-input" placeholder="गाण्याची Drive / MP3 लिंक येथे पेस्ट करा" value="${o.deliveryUrl || ""}" style="margin:0; padding:6px; font-size:0.8rem; flex:1; min-width:180px;" />
+            <button type="button" class="btn save-link-btn" style="padding:6px 10px; font-size:0.8rem; background:#22c55e;">लिंक सेव्ह करा</button>
+          </div>
+        </td>
         <td>₹${o.price || 0}</td>
         <td></td>
       `;
+
+      const linkInput = tr.querySelector(".del-link-input");
+      const saveLinkBtn = tr.querySelector(".save-link-btn");
+      saveLinkBtn.addEventListener("click", async () => {
+        const newUrl = linkInput.value.trim();
+        if (!newUrl) return alert("कृपया आधी गाण्याची Google Drive / MP3 लिंक पेस्ट करा.");
+        if (!o.isLocal) {
+          await updateDoc(doc(db, "orders", o.id), {
+            deliveryUrl: newUrl,
+            status: "Completed"
+          });
+        }
+        alert("गाण्याची लिंक सेव्ह झाली आणि ऑर्डर Completed झाली!\nआता ग्राहकाला 'डाउनलोड करा' बटन दिसेल.");
+        loadOrders();
+      });
+
       const sel = document.createElement("select");
       ["Pending", "Paid", "Completed"].forEach((st) => {
         const opt = document.createElement("option");
