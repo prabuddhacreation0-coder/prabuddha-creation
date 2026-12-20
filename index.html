@@ -16,11 +16,12 @@
 
     /* Login Gate Screen */
     .login-gate { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%); }
-    .gate-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 26px 22px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
-    .gate-logo { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid #f59e0b; background: #fff; margin-bottom: 10px; }
-    .product-names-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px 16px; margin: 14px 0 18px; text-align: left; }
-    .product-names-box h4 { margin: 0 0 8px; color: #fbbf24; font-size: 0.9rem; text-align: center; }
-    .product-names-box ul { margin: 0; padding-left: 18px; color: #e2e8f0; font-size: 0.9rem; line-height: 1.7; }
+    .gate-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px 20px; width: 100%; max-width: 460px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
+    .gate-logo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid #f59e0b; background: #fff; margin-bottom: 8px; }
+    .gate-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 18px; }
+    .gate-poster-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
+    .gate-poster-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .gate-poster-item div { font-size: 0.72rem; font-weight: 600; padding: 5px 4px; color: #fbbf24; }
 
     .hero-banner { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border: 1px solid #f59e0b; border-radius: 12px; padding: 24px 20px; text-align: center; margin-bottom: 24px; }
     .hero-banner h2 { margin: 0 0 8px; color: #fbbf24; font-size: 1.5rem; }
@@ -61,23 +62,29 @@
 </head>
 <body>
 
-<!-- 1. LOGIN / SIGNUP GATE (लॉगिन नसताना फक्त लोगो व प्रॉडक्ट्सची नावे दिसतील) -->
+<!-- 1. LOGIN / SIGNUP GATE (लोगो + 3 प्रोफेशनल पोस्टर्स) -->
 <div id="loginGate" class="login-gate">
   <div class="gate-card">
     <img src="logo.jpg" alt="Prabuddha Creation" class="gate-logo" onerror="this.style.display='none'" />
     <h1 style="margin:0; font-size:1.45rem; color:#f59e0b;">प्रबुद्ध क्रिएशन</h1>
+    <p style="margin:4px 0 0; font-size:0.85rem; color:#cbd5e1;">प्रीमियम मराठी डिजिटल स्टोअर</p>
 
-    <div class="product-names-box">
-      <h4>आमचे उपलब्ध डिजिटल प्रॉडक्ट्स</h4>
-      <ul id="gateProductNames">
-        <li>10 साखरपुडा निमंत्रण PSD पॅक</li>
-        <li>100+ मराठी सुविचार PDF पॅक</li>
-        <li>कस्टम AI मराठी गाणे</li>
-        <li>लग्न आणि वाढदिवस निमंत्रण PSD पॅक</li>
-      </ul>
+    <div class="gate-posters">
+      <div class="gate-poster-item">
+        <img src="poster-psd.jpg" alt="PSD Pack" onerror="this.style.display='none'" />
+        <div>साखरपुडा PSD</div>
+      </div>
+      <div class="gate-poster-item">
+        <img src="poster-pdf.jpg" alt="PDF Pack" onerror="this.style.display='none'" />
+        <div>सुविचार PDF</div>
+      </div>
+      <div class="gate-poster-item">
+        <img src="poster-song.jpg" alt="Custom Song" onerror="this.style.display='none'" />
+        <div>कस्टम AI गाणे</div>
+      </div>
     </div>
 
-    <h3 id="authTitle" style="margin:0 0 8px; font-size:1.1rem; color:#f8fafc;">ग्राहक लॉगिन</h3>
+    <h3 id="authTitle" style="margin:0 0 8px; font-size:1.05rem; color:#f8fafc;">संपूर्ण स्टोअर पाहण्यासाठी लॉगिन करा</h3>
     <input type="email" id="authEmail" placeholder="ईमेल पत्ता" />
     <div class="pw-wrapper">
       <input type="password" id="authPassword" placeholder="पासवर्ड (किमान 6 अक्षरे)" />
@@ -93,7 +100,7 @@
   </div>
 </div>
 
-<!-- 2. MAIN STORE (फक्त लॉगिन केल्यावरच दिसेल) -->
+<!-- 2. MAIN STORE (लॉगिन केल्यावरच दिसेल) -->
 <div id="mainApp" class="hidden">
   <header>
     <div class="brand">
@@ -263,7 +270,6 @@
     }
   ];
 
-  // Event Listeners
   document.getElementById("storeNavBtn").addEventListener("click", () => showTab("store"));
   document.getElementById("ordersTabBtn").addEventListener("click", () => showTab("orders"));
   document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
@@ -279,7 +285,6 @@
   document.getElementById("prevSlideBtn").addEventListener("click", () => changeSlide(-1));
   document.getElementById("nextSlideBtn").addEventListener("click", () => changeSlide(1));
 
-  // Auth State Guard: लॉगिन नसेल तर फक्त Login Gate दिसेल
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
     const gate = document.getElementById("loginGate");
@@ -296,7 +301,6 @@
       gate.classList.remove("hidden");
       mainApp.classList.add("hidden");
       showTab("store");
-      loadGateProductNames();
     }
   });
 
@@ -309,7 +313,7 @@
 
   function toggleAuthMode() {
     isSignup = !isSignup;
-    document.getElementById("authTitle").textContent = isSignup ? "नवीन अकाउंट बनवा (Signup)" : "ग्राहक लॉगिन";
+    document.getElementById("authTitle").textContent = isSignup ? "नवीन अकाउंट बनवा (Signup)" : "संपूर्ण स्टोअर पाहण्यासाठी लॉगिन करा";
     document.getElementById("authSubmitBtn").textContent = isSignup ? "अकाउंट तयार करा" : "लॉगिन करा";
     document.getElementById("toggleAuthText").textContent = isSignup ? "आधीच अकाउंट आहे? लॉगिन करा" : "नवीन अकाउंट बनवा (Signup)";
   }
@@ -336,22 +340,6 @@
       if (isSignup) await createUserWithEmailAndPassword(auth, email, pass);
       else await signInWithEmailAndPassword(auth, email, pass);
     } catch (e) { errEl.textContent = e.message; }
-  }
-
-  async function loadGateProductNames() {
-    const ul = document.getElementById("gateProductNames");
-    try {
-      const snap = await getDocs(collection(db, "products"));
-      if (!snap.empty) {
-        ul.innerHTML = "";
-        snap.forEach((d) => {
-          const p = d.data();
-          const li = document.createElement("li");
-          li.textContent = p.title;
-          ul.appendChild(li);
-        });
-      }
-    } catch (e) {}
   }
 
   function showTab(tab) {
