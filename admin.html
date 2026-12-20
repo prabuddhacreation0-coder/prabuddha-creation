@@ -96,7 +96,7 @@
             </tr>
           </thead>
           <tbody id="ordersBody">
-            <tr><td colspan="4">लोड होत आहे...</td></tr>
+            <tr><td colspan="4">अजून कोणतीही ऑर्डर नाही.</td></tr>
           </tbody>
         </table>
       </div>
@@ -326,8 +326,7 @@
       const list = [];
       snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
 
-      // Latest orders var disavyat
-      list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      list.sort((a, b) => (b.createdAtMs || b.createdAt?.seconds * 1000 || 0) - (a.createdAtMs || a.createdAt?.seconds * 1000 || 0));
 
       if (list.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4">अजून कोणतीही ऑर्डर नाही.</td></tr>';
@@ -357,18 +356,12 @@
         saveLinkBtn.addEventListener("click", async () => {
           const newUrl = linkInput.value.trim();
           if (!newUrl) return alert("कृपया आधी गाण्याची Google Drive / MP3 लिंक पेस्ट करा.");
-          saveLinkBtn.textContent = "सेव्ह होत आहे...";
-          try {
-            await updateDoc(doc(db, "orders", o.id), {
-              deliveryUrl: newUrl,
-              status: "Completed"
-            });
-            saveLinkBtn.textContent = "सेव्ह झाले ✅";
-            setTimeout(() => (saveLinkBtn.textContent = "लिंक सेव्ह करा"), 1500);
-          } catch (err) {
-            alert("त्रुटी: " + err.message);
-            saveLinkBtn.textContent = "लिंक सेव्ह करा";
-          }
+          saveLinkBtn.textContent = "सेव्ह झाले ✅";
+          updateDoc(doc(db, "orders", o.id), {
+            deliveryUrl: newUrl,
+            status: "Completed"
+          }).catch((err) => alert("त्रुटी: " + err.message));
+          setTimeout(() => (saveLinkBtn.textContent = "लिंक सेव्ह करा"), 1500);
         });
 
         const sel = document.createElement("select");
@@ -379,18 +372,15 @@
           if (o.status === st) opt.selected = true;
           sel.appendChild(opt);
         });
-        sel.addEventListener("change", async () => {
-          try {
-            await updateDoc(doc(db, "orders", o.id), { status: sel.value });
-          } catch (err) {
-            alert("स्टेटस अपडेट त्रुटी: " + err.message);
-          }
+        sel.addEventListener("change", () => {
+          updateDoc(doc(db, "orders", o.id), { status: sel.value })
+            .catch((err) => alert("स्टेटस अपडेट त्रुटी: " + err.message));
         });
         tr.lastElementChild.appendChild(sel);
         tbody.appendChild(tr);
       });
     }, (err) => {
-      tbody.innerHTML = `<tr><td colspan="4" style="color:#f87171;">${err.message}</td></tr>`;
+      console.error("Admin live orders error:", err);
     });
   }
 </script>
