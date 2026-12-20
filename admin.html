@@ -84,7 +84,7 @@
     </div>
 
     <div class="card">
-      <h2 style="margin-top:0;">ग्राहकांच्या ऑर्डर्स</h2>
+      <h2 style="margin-top:0;">ग्राहकांच्या ऑर्डर्स <span style="font-size:0.8rem; color:#22c55e;">● Live</span></h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -95,7 +95,9 @@
               <th>स्टेटस बदला</th>
             </tr>
           </thead>
-          <tbody id="ordersBody"></tbody>
+          <tbody id="ordersBody">
+            <tr><td colspan="4">लोड होत आहे...</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -121,7 +123,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { initializeFirestore, collection, getDocs, getDoc, setDoc, addDoc, deleteDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, getDoc, setDoc, addDoc, deleteDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDso3XksLeUXw4PzYAsesbVDTlnSe9emiU",
@@ -133,21 +135,18 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+  const db = getFirestore(app);
 
   const ADMIN_USER = "prabuddha";
   const ADMIN_PIN = "Prabuddha@2026";
   const RECOVERY_EMAIL = "prabuddhacreation0@gmail.com";
 
-  // डीफॉल्ट 4 प्रॉडक्ट्स (Firebase रिकामा असला तरी Admin ला लगेच दिसतील)
+  let ordersUnsub = null;
+
   const defaultProducts = [
     {
-      id: "default-1",
-      isDefault: true,
-      title: "10 साखरपुडा निमंत्रण PSD पॅक",
-      category: "PSD Pack",
-      price: 500,
-      oldPrice: 1499,
+      id: "default-1", isDefault: true,
+      title: "10 साखरपुडा निमंत्रण PSD पॅक", category: "PSD Pack", price: 500, oldPrice: 1499,
       description: "Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 प्रीमियम मराठी साखरपुडा निमंत्रण पत्रिका (Layered PSD).",
       previewImages: ["psd1.jpg", "psd2.jpg", "psd3.jpg", "psd4.jpg", "psd5.jpg"],
       paymentUrl: "https://rzp.io/rzp/sXGU6Rw",
@@ -155,12 +154,8 @@
       btnText: "Razorpay ने खरेदी करा (₹500)"
     },
     {
-      id: "default-2",
-      isDefault: true,
-      title: "100+ मराठी सुविचार PDF पॅक",
-      category: "PDF Pack",
-      price: 99,
-      oldPrice: 299,
+      id: "default-2", isDefault: true,
+      title: "100+ मराठी सुविचार PDF पॅक", category: "PDF Pack", price: 99, oldPrice: 299,
       description: "आई-वडील, कुटुंब आणि प्रेरणादायी 110 निवडक मराठी सुविचारांचे आकर्षक PDF संकलन.",
       previewUrl: "pdf-preview.jpg",
       paymentUrl: "https://rzp.io/rzp/PbuDKPUM",
@@ -168,29 +163,17 @@
       btnText: "Razorpay ने खरेदी करा (₹99)"
     },
     {
-      id: "default-3",
-      isDefault: true,
-      title: "कस्टम AI मराठी गाणे",
-      category: "Custom Song",
-      price: 499,
-      oldPrice: 999,
+      id: "default-3", isDefault: true,
+      title: "कस्टम AI मराठी गाणे", category: "Custom Song", price: 499, oldPrice: 999,
       description: "लग्न, वाढदिवस किंवा कार्यक्रमासाठी तुमच्या नावाने व कथेनुसार तयार केलेले खास मराठी AI गाणे.",
-      song1: "song1.mp3",
-      song2: "song2.mp3",
-      song3: "song3.mp3",
-      song4: "song4.mp3",
+      song1: "song1.mp3", song2: "song2.mp3", song3: "song3.mp3", song4: "song4.mp3",
       btnText: "ऑर्डर नोंदवा"
     },
     {
-      id: "default-4",
-      isDefault: true,
-      title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक",
-      category: "Coming Soon",
-      price: 0,
-      oldPrice: null,
+      id: "default-4", isDefault: true,
+      title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक", category: "Coming Soon", price: 0, oldPrice: null,
       description: "लवकरच येत आहे! अपडेट्स आणि खास लॉन्च ऑफरसाठी WhatsApp चॅनल जॉईन करा.",
-      paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R",
-      deliveryUrl: "",
+      paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R", deliveryUrl: "",
       btnText: "WhatsApp वर अपडेट मिळवा"
     }
   ];
@@ -198,8 +181,8 @@
   document.getElementById("adminPwToggle").addEventListener("click", () => {
     const el = document.getElementById("adminPin");
     const btn = document.getElementById("adminPwToggle");
-    if (el.type === "password") { el.type = "text"; btn.textContent = "🙈"; }
-    else { el.type = "password"; btn.textContent = "👁️"; }
+    el.type = el.type === "password" ? "text" : "password";
+    btn.textContent = el.type === "password" ? "👁️" : "🙈";
   });
 
   document.getElementById("adminLoginBtn").addEventListener("click", () => {
@@ -226,6 +209,7 @@
 
   document.getElementById("logoutBtn").addEventListener("click", () => {
     sessionStorage.removeItem("pc_admin");
+    if (ordersUnsub) ordersUnsub();
     document.getElementById("loginCard").classList.remove("hidden");
     document.getElementById("dashboard").classList.add("hidden");
     document.getElementById("logoutBtn").classList.add("hidden");
@@ -285,7 +269,7 @@
     document.getElementById("logoutBtn").classList.remove("hidden");
     loadBannerForm();
     loadProducts();
-    loadOrders();
+    listenOrdersLive();
   }
 
   if (sessionStorage.getItem("pc_admin") === "true") showDashboard();
@@ -311,10 +295,7 @@
       snap.forEach((d) => list.push({ id: d.id, isDefault: false, ...d.data() }));
     } catch (e) {}
 
-    // जर Firebase मध्ये प्रॉडक्ट्स नसतील, तर डीफॉल्ट 4 प्रॉडक्ट्स आपोआप दाखवा
-    if (list.length === 0) {
-      list = [...defaultProducts];
-    }
+    if (list.length === 0) list = [...defaultProducts];
 
     tbody.innerHTML = "";
     list.forEach((p) => {
@@ -337,108 +318,79 @@
     });
   }
 
-  async function loadOrders() {
+  function listenOrdersLive() {
     const tbody = document.getElementById("ordersBody");
-    const firebaseOrders = [];
+    if (ordersUnsub) ordersUnsub();
 
-    try {
-      const snap = await getDocs(collection(db, "orders"));
-      snap.forEach((d) => firebaseOrders.push({ id: d.id, isLocal: false, ...d.data() }));
-    } catch (e) {
-      console.log("Firebase read error:", e.message);
-    }
+    ordersUnsub = onSnapshot(collection(db, "orders"), (snap) => {
+      const list = [];
+      snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
 
-    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]")
-      .map((o, idx) => ({ id: "local-" + idx, isLocal: true, ...o }));
+      // Latest orders var disavyat
+      list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
-    const allOrders = [...firebaseOrders, ...localOrders];
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4">अजून कोणतीही ऑर्डर नाही.</td></tr>';
+        return;
+      }
 
-    const seen = new Set();
-    const uniqueOrders = allOrders.filter((o) => {
-      const key = `${o.userEmail || ""}-${o.productTitle}-${o.orderDetails || ""}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+      tbody.innerHTML = "";
+      list.forEach((o) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${o.userEmail || "-"}</td>
+          <td>
+            ${o.productTitle}<br>
+            <small style="color:#94a3b8;">${o.orderDetails || ""}</small>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+              <input type="text" class="del-link-input" placeholder="गाण्याची Drive / MP3 लिंक येथे पेस्ट करा" value="${o.deliveryUrl || ""}" style="margin:0; padding:6px; font-size:0.8rem; flex:1; min-width:180px;" />
+              <button type="button" class="btn save-link-btn" style="padding:6px 10px; font-size:0.8rem; background:#22c55e;">लिंक सेव्ह करा</button>
+            </div>
+          </td>
+          <td>₹${o.price || 0}</td>
+          <td></td>
+        `;
 
-    if (uniqueOrders.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4">अजून कोणतीही ऑर्डर नाही.</td></tr>';
-      return;
-    }
+        const linkInput = tr.querySelector(".del-link-input");
+        const saveLinkBtn = tr.querySelector(".save-link-btn");
 
-    tbody.innerHTML = "";
-    uniqueOrders.forEach((o) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${o.userEmail || "-"}</td>
-        <td>
-          ${o.productTitle}<br>
-          <small style="color:#94a3b8;">${o.orderDetails || ""}</small>
-          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="text" class="del-link-input" placeholder="गाण्याची Drive / MP3 लिंक येथे पेस्ट करा" value="${o.deliveryUrl || ""}" style="margin:0; padding:6px; font-size:0.8rem; flex:1; min-width:180px;" />
-            <button type="button" class="btn save-link-btn" style="padding:6px 10px; font-size:0.8rem; background:#22c55e;">लिंक सेव्ह करा</button>
-          </div>
-        </td>
-        <td>₹${o.price || 0}</td>
-        <td></td>
-      `;
-
-      const linkInput = tr.querySelector(".del-link-input");
-      const saveLinkBtn = tr.querySelector(".save-link-btn");
-
-      const updateOrderData = async (newFields) => {
-        if (!o.isLocal) {
-          await updateDoc(doc(db, "orders", o.id), newFields);
-        } else {
-          await addDoc(collection(db, "orders"), {
-            ...o,
-            ...newFields,
-            isLocal: false,
-            createdAt: serverTimestamp()
-          });
-        }
-
-        const stored = JSON.parse(localStorage.getItem("pc_orders") || "[]");
-        const updatedLocal = stored.map((item) => {
-          if (item.userEmail === o.userEmail && item.productTitle === o.productTitle && (item.orderDetails || "") === (o.orderDetails || "")) {
-            return { ...item, ...newFields };
+        saveLinkBtn.addEventListener("click", async () => {
+          const newUrl = linkInput.value.trim();
+          if (!newUrl) return alert("कृपया आधी गाण्याची Google Drive / MP3 लिंक पेस्ट करा.");
+          saveLinkBtn.textContent = "सेव्ह होत आहे...";
+          try {
+            await updateDoc(doc(db, "orders", o.id), {
+              deliveryUrl: newUrl,
+              status: "Completed"
+            });
+            saveLinkBtn.textContent = "सेव्ह झाले ✅";
+            setTimeout(() => (saveLinkBtn.textContent = "लिंक सेव्ह करा"), 1500);
+          } catch (err) {
+            alert("त्रुटी: " + err.message);
+            saveLinkBtn.textContent = "लिंक सेव्ह करा";
           }
-          return item;
         });
-        localStorage.setItem("pc_orders", JSON.stringify(updatedLocal));
-      };
 
-      saveLinkBtn.addEventListener("click", async () => {
-        const newUrl = linkInput.value.trim();
-        if (!newUrl) return alert("कृपया आधी गाण्याची Google Drive / MP3 लिंक पेस्ट करा.");
-        try {
-          await updateOrderData({ deliveryUrl: newUrl, status: "Completed" });
-          alert("गाण्याची लिंक सेव्ह झाली आणि ऑर्डर Completed झाली!");
-          loadOrders();
-        } catch (err) {
-          alert("अपडेट करताना त्रुटी: " + err.message);
-        }
+        const sel = document.createElement("select");
+        ["Pending", "Paid", "Completed"].forEach((st) => {
+          const opt = document.createElement("option");
+          opt.value = st;
+          opt.textContent = st === "Completed" ? "Completed (Link अनलॉक करा)" : st;
+          if (o.status === st) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", async () => {
+          try {
+            await updateDoc(doc(db, "orders", o.id), { status: sel.value });
+          } catch (err) {
+            alert("स्टेटस अपडेट त्रुटी: " + err.message);
+          }
+        });
+        tr.lastElementChild.appendChild(sel);
+        tbody.appendChild(tr);
       });
-
-      const sel = document.createElement("select");
-      ["Pending", "Paid", "Completed"].forEach((st) => {
-        const opt = document.createElement("option");
-        opt.value = st;
-        opt.textContent = st === "Completed" ? "Completed (Link अनलॉक करा)" : st;
-        if (o.status === st) opt.selected = true;
-        sel.appendChild(opt);
-      });
-      sel.addEventListener("change", async () => {
-        try {
-          await updateOrderData({ status: sel.value });
-          alert("स्टेटस अपडेट झाला: " + sel.value);
-          loadOrders();
-        } catch (err) {
-          alert("स्टेटस अपडेट करताना त्रुटी: " + err.message);
-        }
-      });
-      tr.lastElementChild.appendChild(sel);
-      tbody.appendChild(tr);
+    }, (err) => {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:#f87171;">${err.message}</td></tr>`;
     });
   }
 </script>
