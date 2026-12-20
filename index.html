@@ -128,8 +128,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, getDocs, getDoc, doc, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+  import { initializeFirestore, collection, getDocs, getDoc, doc, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyDso3XksLeUXw4PzYAsesbVDTlnSe9emiU",
     authDomain: "prabuddha-creation.firebaseapp.com",
@@ -141,7 +140,9 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = getFirestore(app);
+ const db = initializeFirestore(app, {
+  experimentalForceLongPolling: true
+});
 
   let currentUser = null;
   let isSignup = false;
@@ -173,7 +174,7 @@
       previewUrl: "pdf-preview.jpg",
       paymentUrl: "",
       deliveryUrl: "https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link",
-      btnText: "ऑर्डर करा (₹99)"
+      btnText: "Razorpay ने खरेदी कराा (₹99)"
     },
     {
       id: "default-3",
