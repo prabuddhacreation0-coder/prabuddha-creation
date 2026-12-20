@@ -30,7 +30,6 @@
       line-height: 1.6;
     }
 
-    /* Top Offer Banner */
     .offer-bar {
       background: linear-gradient(90deg, #9a3412, #d97706, #9a3412);
       color: #fff;
@@ -45,7 +44,6 @@
       margin-left: 6px;
     }
 
-    /* Hero */
     header {
       background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
       border-bottom: 1px solid var(--border);
@@ -100,7 +98,6 @@
     }
     .btn-outline:hover { background: #fff7ed; }
 
-    /* Grid */
     main {
       max-width: 1160px;
       margin: 0 auto;
@@ -154,9 +151,7 @@
       border-radius: 999px;
       font-weight: 700;
     }
-    .badge-green {
-      background: #15803d;
-    }
+    .badge-green { background: #15803d; }
     .card-body {
       padding: 18px;
       display: flex;
@@ -256,6 +251,13 @@
       border-radius: 8px;
       background: #fff;
     }
+    .preview-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: block;
+    }
     .modal-note {
       font-size: 0.88rem;
       color: #4b5563;
@@ -284,13 +286,11 @@
 </head>
 <body>
 
-  <!-- Top Offer Bar -->
   <div class="offer-bar">
     🎉 नवीन ऑफर्स आणि फ्री सॅम्पल्ससाठी आमच्या WhatsApp चॅनेलला जॉईन करा!
     <a href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" rel="noopener">आत्ताच जॉईन करा</a>
   </div>
 
-  <!-- Hero -->
   <header>
     <h1>प्रबुद्ध क्रिएशन</h1>
     <p>मराठी साखरपुडा व लग्न निमंत्रण PSD पॅक, वाढदिवस बॅनर, मराठी सुविचार PDF पॅक, पुस्तके आणि तुमच्या आवडीची कस्टम AI मराठी गाणी — एकाच ठिकाणी!</p>
@@ -299,7 +299,6 @@
     </a>
   </header>
 
-  <!-- Products -->
   <main>
     <h2 class="section-title">आमची सर्व उत्पादने</h2>
     <div class="grid">
@@ -323,7 +322,7 @@
         </div>
       </div>
 
-      <!-- 2. Sakharpuda PSD Pack -->
+      <!-- 2. Sakharpuda PSD Pack (Drive HIDDEN - Only Sample Preview + Razorpay) -->
       <div class="card">
         <div class="card-thumb">
           💍
@@ -336,13 +335,13 @@
             <span class="price">₹500</span>
           </div>
           <div class="card-actions">
+            <button class="btn btn-outline" onclick="openModal('sakharpuda')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
             <a class="btn btn-primary" href="https://rzp.io/rzp/sXGU6Rw" target="_blank" rel="noopener">💳 आत्ताच खरेदी करा (Razorpay)</a>
-            <a class="btn btn-outline" href="https://drive.google.com/drive/folders/1rXRNch0L3TvqKhVR1FmCTjaUffS2rB1h?usp=drive_link" target="_blank" rel="noopener">📂 प्रिव्ह्यू / फाईल्स पहा</a>
           </div>
         </div>
       </div>
 
-      <!-- 3. Marathi Suvichar PDF Pack -->
+      <!-- 3. Marathi Suvichar PDF Pack (Drive HIDDEN - Only Sample Preview) -->
       <div class="card">
         <div class="card-thumb">
           📖
@@ -355,8 +354,8 @@
             <span class="price">उपलब्ध</span>
           </div>
           <div class="card-actions">
-            <a class="btn btn-primary" href="https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link" target="_blank" rel="noopener">📂 PDF पॅक पहा</a>
-            <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" rel="noopener">📢 अपडेट्ससाठी चॅनेल पहा</a>
+            <button class="btn btn-outline" onclick="openModal('suvichar')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
+            <a class="btn btn-wa" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">📝 खरेदीसाठी ऑर्डर करा</a>
           </div>
         </div>
       </div>
@@ -397,7 +396,7 @@
         </div>
       </div>
 
-      <!-- 6. Physical Book (10 Stock, Home Delivery) -->
+      <!-- 6. Physical Book -->
       <div class="card">
         <div class="card-thumb">
           📚
@@ -442,6 +441,20 @@
           { label: "🎵 रक्षाबंधन", src: "https://drive.google.com/file/d/1ewsqnj26pA0xyXTaMdISL5KY_57xo80Q/preview" },
           { label: "🎵 श्वासातली आठवण", src: "https://drive.google.com/file/d/1YizGn1AK305cRZtMky-IPzQDf6S4gqN4/preview" }
         ]
+      },
+      sakharpuda: {
+        title: "10 साखरपुडा निमंत्रण PSD पॅक (सॅम्पल प्रिव्ह्यू)",
+        price: "₹500",
+        previews: ["preview-sakharpuda.jpg"],
+        payLink: "https://rzp.io/rzp/sXGU6Rw",
+        note: "पेमेंट पूर्ण होताच तुम्हाला संपूर्ण 10 लेयर्ड PSD फाईल्सची डाउनलोड लिंक मिळेल."
+      },
+      suvichar: {
+        title: "100+ मराठी सुविचार PDF पॅक (सॅम्पल प्रिव्ह्यू)",
+        price: "चौकशी करा",
+        previews: ["preview-suvichar.jpg"],
+        orderLink: "https://forms.gle/nTP783dL7dhoD9nRA",
+        note: "संपूर्ण PDF पॅक मिळवण्यासाठी खालील फॉर्म भरा. पेमेंटनंतर फाईल पाठवली जाईल."
       }
     };
 
@@ -472,6 +485,26 @@
             📝 ऑर्डर फॉर्म भरा (Google Form)
           </a>
         `;
+      } else if (item.previews && item.previews.length) {
+        item.previews.forEach((imgSrc) => {
+          html += `<img class="preview-img" src="${imgSrc}" alt="${item.title}" />`;
+        });
+
+        html += `<p class="modal-note">${item.note}</p>`;
+
+        if (item.payLink) {
+          html += `
+            <a class="btn btn-primary" style="width:100%;" href="${item.payLink}" target="_blank" rel="noopener">
+              💳 आत्ताच खरेदी करा (${item.price})
+            </a>
+          `;
+        } else if (item.orderLink) {
+          html += `
+            <a class="btn btn-wa" style="width:100%;" href="${item.orderLink}" target="_blank" rel="noopener">
+              📝 ऑर्डर फॉर्म भरा (Google Form)
+            </a>
+          `;
+        }
       }
 
       modalContent.innerHTML = html;
