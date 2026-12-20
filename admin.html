@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | प्रबुद्ध क्रिएशन</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --accent: #7c2d12;
+      --bg: #fffbf5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #fed7aa;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #7c2d12, #b45309);
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 800; }
+    header p { font-size: 0.85rem; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 60px; }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(124, 45, 18, 0.05);
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(124, 45, 18, 0.05);
+    }
+    .panel h2 { font-size: 1.1rem; color: var(--accent); margin-bottom: 14px; font-weight: 800; }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-light { background: #fff; color: var(--accent); border: 1px solid var(--border); }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-danger { background: var(--red-bg); color: var(--red); padding: 6px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .filter-bar input, .filter-bar select {
+      padding: 8px 11px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .filter-bar input { flex: 1; min-width: 180px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 780px; }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #f3f4f6;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #fff7ed;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .pill-paid { background: var(--green-bg); color: var(--green); }
+    .pill-unpaid { background: var(--red-bg); color: var(--red); }
+    .pill-pending { background: var(--amber-bg); color: var(--amber); }
+    .pill-editing { background: var(--blue-bg); color: var(--blue); }
+    .pill-ready { background: #ede9fe; color: #6d28d9; }
+    .pill-delivered { background: var(--green-bg); color: var(--green); }
+
+    select.inline-status {
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid #d1d5db;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 24px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>📊 प्रबुद्ध क्रिएशन — Admin Dashboard</h1>
+      <p>विक्री (Sales), एडिटिंग स्टेटस आणि पेमेंट्सचे व्यवस्थापन</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-light" onclick="exportCSV()">⬇️ Excel/CSV डाउनलोड</button>
+      <a class="btn btn-wa" href="index.html" target="_blank">🛍️ कस्टमर स्टोअर पहा</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Summary Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">एकूण ऑर्डर्स</div>
+        <div class="stat-val" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">एकूण विक्री (Paid ₹)</div>
+        <div class="stat-val" id="statRevenue">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">एडिटिंग सुरू असलेली कामे</div>
+        <div class="stat-val" id="statEditing">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">पूर्ण / Delivered</div>
+        <div class="stat-val" id="statDelivered">0</div>
+      </div>
+    </div>
+
+    <!-- Add New Order -->
+    <section class="panel">
+      <h2>➕ नवीन ऑर्डर जोडा</h2>
+      <form id="orderForm" onsubmit="addOrder(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>कस्टमरचे नाव</label>
+            <input type="text" id="custName" required placeholder="उदा. राहुल पाटील" />
+          </div>
+          <div class="field">
+            <label>मोबाईल / WhatsApp</label>
+            <input type="text" id="custMobile" required placeholder="9876543210" />
+          </div>
+          <div class="field">
+            <label>प्रॉडक्ट</label>
+            <select id="custProduct">
+              <option>10 साखरपुडा निमंत्रण PSD पॅक</option>
+              <option>कस्टम AI मराठी गाणे</option>
+              <option>100+ मराठी सुविचार PDF पॅक</option>
+              <option>Save the Date व्हिडिओ निमंत्रण</option>
+              <option>लग्नपत्रिका मजकूर eBook</option>
+              <option>लग्न निमंत्रण पत्रिका PSD पॅक</option>
+              <option>वाढदिवस बॅनर व निमंत्रण PSD</option>
+              <option>मराठी पुस्तक (होम डिलिव्हरी)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>किंमत (₹)</label>
+            <input type="number" id="custAmount" required placeholder="500" />
+          </div>
+          <div class="field">
+            <label>पेमेंट स्टेटस</label>
+            <select id="custPay">
+              <option value="Paid">Paid (मिळाले)</option>
+              <option value="Pending">Pending (बाकी)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>कामाचा स्टेटस</label>
+            <select id="custStatus">
+              <option value="Pending">Pending</option>
+              <option value="Editing">Editing सुरू</option>
+              <option value="Ready">Ready</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>एडिटर / नोट्स</label>
+            <input type="text" id="custNotes" placeholder="उदा. स्वत:कडे / एडिटरचे नाव" />
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn btn-primary">💾 ऑर्डर सेव्ह करा</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Orders List -->
+    <section class="panel">
+      <h2>📋 सर्व ऑर्डर्सची यादी</h2>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="नाव, मोबाईल किंवा प्रॉडक्ट शोधा..." oninput="renderOrders()" />
+        <select id="filterStatus" onchange="renderOrders()">
+          <option value="ALL">सर्व स्टेटस</option>
+          <option value="Pending">Pending</option>
+          <option value="Editing">Editing सुरू</option>
+          <option value="Ready">Ready</option>
+          <option value="Delivered">Delivered</option>
+        </select>
+        <select id="filterPay" onchange="renderOrders()">
+          <option value="ALL">सर्व पेमेंट</option>
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>तारीख</th>
+              <th>कस्टमर</th>
+              <th>प्रॉडक्ट</th>
+              <th>रक्कम</th>
+              <th>पेमेंट</th>
+              <th>एडिटिंग / काम</th>
+              <th>नोट्स</th>
+              <th>कृती</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "pc_admin_orders_v1";
+
+    // पहिला डेमो डेटा (नंतर तुम्ही डिलीट करू शकता)
+    const defaultOrders = [
+      {
+        id: "PC101",
+        date: "2026-12-20",
+        name: "सॅम्पल ग्राहक",
+        mobile: "9876543210",
+        product: "कस्टम AI मराठी गाणे",
+        amount: 599,
+        pay: "Paid",
+        status: "Editing",
+        notes: "लग्नाचे गाणे — काम सुरू"
+      }
+    ];
+
+    function loadOrders() {
+      const saved = localStorage.getItem(KEY);
+      if (!saved) {
+        localStorage.setItem(KEY, JSON.stringify(defaultOrders));
+        return defaultOrders;
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveOrders(list) {
+      localStorage.setItem(KEY, JSON.stringify(list));
+    }
+
+    function addOrder(e) {
+      e.preventDefault();
+      const orders = loadOrders();
+      const nextNum = 101 + orders.length;
+      const newOrder = {
+        id: "PC" + nextNum,
+        date: new Date().toISOString().slice(0, 10),
+        name: document.getElementById("custName").value.trim(),
+        mobile: document.getElementById("custMobile").value.trim(),
+        product: document.getElementById("custProduct").value,
+        amount: Number(document.getElementById("custAmount").value) || 0,
+        pay: document.getElementById("custPay").value,
+        status: document.getElementById("custStatus").value,
+        notes: document.getElementById("custNotes").value.trim()
+      };
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      document.getElementById("orderForm").reset();
+      renderOrders();
+    }
+
+    function updateField(id, field, value) {
+      const orders = loadOrders();
+      const item = orders.find(o => o.id === id);
+      if (item) {
+        item[field] = value;
+        saveOrders(orders);
+        renderOrders();
+      }
+    }
+
+    function deleteOrder(id) {
+      if (!confirm("ही ऑर्डर डिलीट करायची आहे का?")) return;
+      const orders = loadOrders().filter(o => o.id !== id);
+      saveOrders(orders);
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const all = loadOrders();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const fStatus = document.getElementById("filterStatus").value;
+      const fPay = document.getElementById("filterPay").value;
+
+      // Update stats
+      document.getElementById("statTotal").textContent = all.length;
+      const revenue = all.filter(o => o.pay === "Paid").reduce((sum, o) => sum + Number(o.amount || 0), 0);
+      document.getElementById("statRevenue").textContent = "₹" + revenue.toLocaleString("en-IN");
+      document.getElementById("statEditing").textContent = all.filter(o => o.status === "Editing").length;
+      document.getElementById("statDelivered").textContent = all.filter(o => o.status === "Delivered").length;
+
+      // Filter
+      const filtered = all.filter(o => {
+        const matchText = !q || o.name.toLowerCase().includes(q) || o.mobile.includes(q) || o.product.toLowerCase().includes(q) || o.id.toLowerCase().includes(q);
+        const matchStatus = fStatus === "ALL" || o.status === fStatus;
+        const matchPay = fPay === "ALL" || o.pay === fPay;
+        return matchText && matchStatus && matchPay;
+      });
+
+      const tbody = document.getElementById("ordersBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty">सध्या कोणतीही ऑर्डर सापडली नाही.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.date}</td>
+          <td>
+            <div><strong>${o.name}</strong></div>
+            <div style="font-size:0.78rem; color:#6b7280;">${o.mobile}</div>
+          </td>
+          <td>${o.product}</td>
+          <td><strong>₹${o.amount}</strong></td>
+          <td>
+            <select class="inline-status" onchange="updateField('${o.id}', 'pay', this.value)">
+              <option value="Paid" ${o.pay === 'Paid' ? 'selected' : ''}>✅ Paid</option>
+              <option value="Pending" ${o.pay === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+            </select>
+          </td>
+          <td>
+            <select class="inline-status" onchange="updateField('${o.id}', 'status', this.value)">
+              <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Editing" ${o.status === 'Editing' ? 'selected' : ''}>Editing सुरू</option>
+              <option value="Ready" ${o.status === 'Ready' ? 'selected' : ''}>Ready</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </td>
+          <td style="font-size:0.82rem; color:#4b5563;">${o.notes || "-"}</td>
+          <td>
+            <button class="btn btn-danger" onclick="deleteOrder('${o.id}')">डिलीट</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCSV() {
+      const orders = loadOrders();
+      const headers = ["Order ID", "Date", "Customer Name", "Mobile", "Product", "Amount", "Payment", "Status", "Notes"];
+      const rows = orders.map(o => [o.id, o.date, o.name, o.mobile, o.product, o.amount, o.pay, o.status, o.notes]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "prabuddha-creation-orders.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderOrders();
+  </script>
+</body>
+</html>
