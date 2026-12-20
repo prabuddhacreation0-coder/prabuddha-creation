@@ -52,9 +52,9 @@
 
 <header>
   <div style="display:flex; align-items:center; gap:10px;">
-  <img src="logo.jpg" alt="Prabuddha Creation Logo" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #f59e0b; background:#fff;" />
-  <h1 style="margin:0; font-size:1.3rem; color:#f59e0b;">प्रबुद्ध क्रिएशन</h1>
-</div>
+    <img src="logo.jpg" alt="Prabuddha Creation Logo" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #f59e0b; background:#fff;" />
+    <h1 style="margin:0; font-size:1.3rem; color:#f59e0b;">प्रबुद्ध क्रिएशन</h1>
+  </div>
   <div id="authControls">
     <button type="button" class="btn btn-outline" id="storeNavBtn">स्टोअर</button>
     <button type="button" class="btn btn-outline" id="ordersTabBtn">माझ्या ऑर्डर्स</button>
@@ -274,7 +274,7 @@
     document.getElementById("songFormModal").classList.remove("hidden");
   }
 
- function handleSongFormSubmit(e) {
+  function handleSongFormSubmit(e) {
     e.preventDefault();
     const name = document.getElementById("sfName").value.trim();
     const phone = document.getElementById("sfPhone").value.trim();
@@ -300,7 +300,7 @@
     localOrders.unshift(orderData);
     localStorage.setItem("pc_orders", JSON.stringify(localOrders));
 
-    // 2. Firebase ला बॅकग्राउंडमध्ये सेव्ह करा (await नाही — त्यामुळे फॉर्म अडकणार नाही)
+    // 2. Firebase ला बॅकग्राउंडमध्ये सेव्ह करा
     addDoc(collection(db, "orders"), {
       ...orderData,
       createdAt: serverTimestamp()
