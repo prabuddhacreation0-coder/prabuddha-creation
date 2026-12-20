@@ -9,6 +9,8 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0f172a; color: #f8fafc; }
     header { background: #1e293b; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #f59e0b; background: #fff; }
     header h1 { margin: 0; font-size: 1.25rem; color: #f59e0b; }
     .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 24px; }
@@ -17,7 +19,6 @@
     .pw-wrapper { position: relative; display: flex; align-items: center; margin-top: 6px; }
     .pw-wrapper input { margin-top: 0; padding-right: 40px; }
     .pw-toggle { position: absolute; right: 10px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; padding: 4px; }
-    .pw-toggle:hover { color: #f59e0b; }
     .btn { background: #f59e0b; color: #0f172a; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
     .hidden { display: none !important; }
@@ -29,46 +30,40 @@
 <body>
 
 <header>
- <div style="display:flex; align-items:center; gap:10px;">
-  <img src="logo.jpg" alt="Prabuddha Creation Logo" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #f59e0b; background:#fff;" />
-  <h1 style="margin:0; font-size:1.25rem; color:#f59e0b;">प्रबुद्ध क्रिएशन — Admin Panel</h1>
-</div>
-  <div>
-    <button id="logoutBtn" class="btn hidden" onclick="adminLogout()">लॉगआउट</button>
+  <div class="brand">
+    <img src="logo.jpg" alt="Prabuddha Creation" onerror="this.style.display='none'" />
+    <h1>प्रबुद्ध क्रिएशन — Admin Panel</h1>
   </div>
+  <button type="button" id="logoutBtn" class="btn hidden">लॉगआउट</button>
 </header>
 
 <div class="container">
-  <!-- Admin Login Card -->
   <div id="loginCard" class="card" style="max-width:420px; margin:60px auto;">
     <h2 style="margin-top:0;">Admin लॉगिन</h2>
-    <input type="text" id="adminUser" placeholder="Username (उदा. prabuddha)" />
+    <input type="text" id="adminUser" placeholder="Username (prabuddha)" />
     <div class="pw-wrapper">
       <input type="password" id="adminPin" placeholder="Admin PIN / Password" />
-      <button type="button" class="pw-toggle" onclick="togglePw('adminPin', this)" title="पासवर्ड पहा/लपवा">👁️</button>
+      <button type="button" class="pw-toggle" id="adminPwToggle">👁️</button>
     </div>
-    <button class="btn" style="width:100%; margin-top:14px;" onclick="checkLogin()">लॉगिन करा</button>
+    <button type="button" class="btn" style="width:100%; margin-top:14px;" id="adminLoginBtn">लॉगिन करा</button>
     <p id="loginErr" style="color:#f87171; font-size:0.85rem; margin-bottom:4px;"></p>
     <div style="text-align:right; margin-top:8px;">
-      <a href="#" style="color:#60a5fa; font-size:0.85rem;" onclick="forgotAdminPin(); return false;">पासवर्ड / PIN विसरलात का?</a>
+      <a href="#" style="color:#60a5fa; font-size:0.85rem;" id="forgotAdminLink">पासवर्ड / PIN विसरलात का?</a>
     </div>
   </div>
 
-  <!-- Admin Dashboard -->
   <div id="dashboard" class="hidden">
-    <!-- 1. Banner / Offer Editor -->
     <div class="card">
       <h2 style="margin-top:0;">स्टोअर बँनर / ऑफर एडिट करा</h2>
       <div class="grid-2">
-        <input id="bTitle" placeholder="मुख्य हेडिंग (उदा. प्रबुद्ध क्रिएशन डिजिटल स्टोअर)" />
-        <input id="bText" placeholder="ऑफर माहिती (उदा. सर्व PSD आणि PDF पॅक्सवर खास सूट)" />
-        <input id="bBtnText" placeholder="बटनाचे नाव (उदा. WhatsApp चॅनल जॉईन करा)" />
+        <input id="bTitle" placeholder="मुख्य हेडिंग" />
+        <input id="bText" placeholder="ऑफर माहिती" />
+        <input id="bBtnText" placeholder="बटनाचे नाव" />
         <input id="bBtnLink" placeholder="बटनाची लिंक (https://...)" />
       </div>
-      <button class="btn" style="margin-top:12px;" onclick="saveBanner()">बँनर अपडेट करा</button>
+      <button type="button" class="btn" style="margin-top:12px;" id="saveBannerBtn">बँनर अपडेट करा</button>
     </div>
 
-    <!-- 2. Add Single Product -->
     <div class="card">
       <h2 style="margin-top:0;">नवीन प्रॉडक्ट अ‍ॅड करा</h2>
       <div class="grid-2">
@@ -76,24 +71,26 @@
         <input id="pCategory" placeholder="Category (PSD Pack / PDF Pack / Custom Song)" />
         <input id="pPrice" type="number" placeholder="नवीन किंमत (उदा. 500)" />
         <input id="pOldPrice" type="number" placeholder="जुनी किंमत (उदा. 1499)" />
-        <input id="pPreview" placeholder="Preview JPG नाव/लिंक (उदा. preview-psd.jpg)" />
-        <input id="pPayment" placeholder="Razorpay / Google Form Link" />
+        <input id="pPreview" placeholder="Preview JPG नाव (उदा. pdf-preview.jpg)" />
+        <input id="pPayment" placeholder="Razorpay Link" />
         <input id="pDelivery" placeholder="Download / Google Drive Link" />
-        <input id="pBtnText" placeholder="बटनाचे नाव (उदा. Razorpay ने खरेदी करा)" />
+        <input id="pBtnText" placeholder="बटनाचे नाव" />
       </div>
       <textarea id="pDesc" rows="2" placeholder="प्रॉडक्टची थोडक्यात माहिती..." style="margin-top:10px;"></textarea>
-      <button class="btn" style="margin-top:12px;" onclick="addProduct()">प्रॉडक्ट सेव्ह करा</button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn" id="addProductBtn">प्रॉडक्ट सेव्ह करा</button>
+        <button type="button" class="btn" style="background:#22c55e; color:#0f172a;" id="seedProductsBtn">सर्व 4 प्रॉडक्ट्स Firebase मध्ये जोडा</button>
+      </div>
     </div>
 
-    <!-- 3. Orders Management -->
     <div class="card">
       <h2 style="margin-top:0;">ग्राहकांच्या ऑर्डर्स</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>ग्राहक ईमेल</th>
-              <th>प्रॉडक्ट</th>
+              <th>ग्राहक माहिती</th>
+              <th>प्रॉडक्ट / तपशील</th>
               <th>किंमत</th>
               <th>स्टेटस बदला</th>
             </tr>
@@ -103,7 +100,6 @@
       </div>
     </div>
 
-    <!-- 4. Products List -->
     <div class="card">
       <h2 style="margin-top:0;">सध्याचे प्रॉडक्ट्स (Firebase)</h2>
       <div style="overflow-x:auto;">
@@ -125,7 +121,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, getDocs, getDoc, setDoc, addDoc, deleteDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeFirestore, collection, getDocs, getDoc, setDoc, addDoc, deleteDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDso3XksLeUXw4PzYAsesbVDTlnSe9emiU",
@@ -137,35 +133,32 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
-  const ADMIN_USER = "prabuddhadhangar";
+  const ADMIN_USER = "prabuddha";
   const ADMIN_PIN = "Prabuddha@2026";
   const RECOVERY_EMAIL = "prabuddhacreation0@gmail.com";
 
-  window.togglePw = (id, btn) => {
-    const el = document.getElementById(id);
-    if (el.type === "password") {
-      el.type = "text";
-      btn.textContent = "🙈";
-    } else {
-      el.type = "password";
-      btn.textContent = "👁️";
-    }
-  };
+  document.getElementById("adminPwToggle").addEventListener("click", () => {
+    const el = document.getElementById("adminPin");
+    const btn = document.getElementById("adminPwToggle");
+    if (el.type === "password") { el.type = "text"; btn.textContent = "🙈"; }
+    else { el.type = "password"; btn.textContent = "👁️"; }
+  });
 
-  window.checkLogin = () => {
+  document.getElementById("adminLoginBtn").addEventListener("click", () => {
     const user = document.getElementById("adminUser").value.trim().toLowerCase();
     const pin = document.getElementById("adminPin").value.trim();
     if (user === ADMIN_USER && pin === ADMIN_PIN) {
       sessionStorage.setItem("pc_admin", "true");
       showDashboard();
     } else {
-      document.getElementById("loginErr").textContent = "चुकीचा Username किंवा Password! कृपया पुन्हा प्रयत्न करा.";
+      document.getElementById("loginErr").textContent = "चुकीचा Username किंवा Password!";
     }
-  };
+  });
 
-  window.forgotAdminPin = () => {
+  document.getElementById("forgotAdminLink").addEventListener("click", (e) => {
+    e.preventDefault();
     const enteredEmail = prompt("तुमचा Admin Recovery Email टाका:");
     if (!enteredEmail) return;
     if (enteredEmail.trim().toLowerCase() === RECOVERY_EMAIL.toLowerCase()) {
@@ -173,16 +166,108 @@
     } else {
       alert("हा ईमेल Admin अकाउंटशी जुळत नाही!");
     }
-  };
+  });
 
-  window.adminLogout = () => {
+  document.getElementById("logoutBtn").addEventListener("click", () => {
     sessionStorage.removeItem("pc_admin");
     document.getElementById("loginCard").classList.remove("hidden");
     document.getElementById("dashboard").classList.add("hidden");
     document.getElementById("logoutBtn").classList.add("hidden");
     document.getElementById("adminUser").value = "";
     document.getElementById("adminPin").value = "";
-  };
+  });
+
+  document.getElementById("saveBannerBtn").addEventListener("click", async () => {
+    try {
+      await setDoc(doc(db, "settings", "banner"), {
+        title: document.getElementById("bTitle").value.trim(),
+        text: document.getElementById("bText").value.trim(),
+        btnText: document.getElementById("bBtnText").value.trim(),
+        btnLink: document.getElementById("bBtnLink").value.trim(),
+        updatedAt: serverTimestamp()
+      });
+      alert("बँनर यशस्वीरित्या अपडेट झाला!");
+    } catch (e) { alert("त्रुटी: " + e.message); }
+  });
+
+  document.getElementById("addProductBtn").addEventListener("click", async () => {
+    const title = document.getElementById("pTitle").value.trim();
+    if (!title) return alert("कृपया प्रॉडक्टचे नाव भरा.");
+    try {
+      await addDoc(collection(db, "products"), {
+        title,
+        category: document.getElementById("pCategory").value.trim() || "Digital",
+        price: Number(document.getElementById("pPrice").value || 0),
+        oldPrice: document.getElementById("pOldPrice").value ? Number(document.getElementById("pOldPrice").value) : null,
+        previewUrl: document.getElementById("pPreview").value.trim(),
+        paymentUrl: document.getElementById("pPayment").value.trim(),
+        deliveryUrl: document.getElementById("pDelivery").value.trim(),
+        btnText: document.getElementById("pBtnText").value.trim() || "ऑर्डर करा",
+        description: document.getElementById("pDesc").value.trim(),
+        createdAt: serverTimestamp()
+      });
+      alert("प्रॉडक्ट जोडला गेला!");
+      ["pTitle","pPrice","pOldPrice","pPreview","pPayment","pDelivery","pBtnText","pDesc"].forEach(id => document.getElementById(id).value = "");
+      loadProducts();
+    } catch (e) { alert("त्रुटी: " + e.message); }
+  });
+
+  document.getElementById("seedProductsBtn").addEventListener("click", async () => {
+    const defaults = [
+      {
+        title: "10 साखरपुडा निमंत्रण PSD पॅक",
+        category: "PSD Pack",
+        price: 500,
+        oldPrice: 1499,
+        description: "Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 प्रीमियम मराठी साखरपुडा निमंत्रण पत्रिका (Layered PSD).",
+        previewImages: ["psd1.jpg", "psd2.jpg", "psd3.jpg", "psd4.jpg", "psd5.jpg"],
+        paymentUrl: "https://rzp.io/rzp/sXGU6Rw",
+        deliveryUrl: "https://drive.google.com/drive/folders/1rXRNch0L3TvqKhVR1FmCTjaUffS2rB1h?usp=drive_link",
+        btnText: "Razorpay ने खरेदी करा (₹500)"
+      },
+      {
+        title: "100+ मराठी सुविचार PDF पॅक",
+        category: "PDF Pack",
+        price: 99,
+        oldPrice: 299,
+        description: "आई-वडील, कुटुंब आणि प्रेरणादायी 110 निवडक मराठी सुविचारांचे आकर्षक PDF संकलन.",
+        previewUrl: "pdf-preview.jpg",
+        paymentUrl: "https://rzp.io/rzp/PbuDKPUM",
+        deliveryUrl: "https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link",
+        btnText: "Razorpay ने खरेदी करा (₹99)"
+      },
+      {
+        title: "कस्टम AI मराठी गाणे",
+        category: "Custom Song",
+        price: 499,
+        oldPrice: 999,
+        description: "लग्न, वाढदिवस किंवा कार्यक्रमासाठी तुमच्या नावाने व कथेनुसार तयार केलेले खास मराठी AI गाणे.",
+        song1: "song1.mp3",
+        song2: "song2.mp3",
+        song3: "song3.mp3",
+        song4: "song4.mp3",
+        btnText: "ऑर्डर नोंदवा"
+      },
+      {
+        title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक",
+        category: "Coming Soon",
+        price: 0,
+        oldPrice: null,
+        description: "लवकरच येत आहे! अपडेट्स आणि खास लॉन्च ऑफरसाठी WhatsApp चॅनल जॉईन करा.",
+        paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R",
+        deliveryUrl: "",
+        btnText: "WhatsApp वर अपडेट मिळवा"
+      }
+    ];
+
+    try {
+      for (const p of defaults) {
+        await addDoc(collection(db, "products"), { ...p, createdAt: serverTimestamp() });
+      }
+      alert("सर्व 4 प्रॉडक्ट्स Firebase मध्ये यशस्वीरित्या सेव्ह झाले!");
+      loadProducts();
+    } catch (e) { alert("त्रुटी: " + e.message); }
+  });
 
   function showDashboard() {
     document.getElementById("loginCard").classList.add("hidden");
@@ -208,104 +293,85 @@
     } catch (e) {}
   }
 
-  window.saveBanner = async () => {
-    try {
-      await setDoc(doc(db, "settings", "banner"), {
-        title: document.getElementById("bTitle").value.trim(),
-        text: document.getElementById("bText").value.trim(),
-        btnText: document.getElementById("bBtnText").value.trim(),
-        btnLink: document.getElementById("bBtnLink").value.trim(),
-        updatedAt: serverTimestamp()
-      });
-      alert("बँनर यशस्वीरित्या अपडेट झाला!");
-    } catch (e) {
-      alert("बँनर सेव्ह त्रुटी: " + e.message);
-    }
-  };
-
-  window.addProduct = async () => {
-    const title = document.getElementById("pTitle").value.trim();
-    const price = document.getElementById("pPrice").value;
-    if (!title) return alert("कृपया प्रॉडक्टचे नाव भरा.");
-    try {
-      await addDoc(collection(db, "products"), {
-        title,
-        category: document.getElementById("pCategory").value.trim() || "Digital",
-        price: Number(price || 0),
-        oldPrice: document.getElementById("pOldPrice").value ? Number(document.getElementById("pOldPrice").value) : null,
-        previewUrl: document.getElementById("pPreview").value.trim(),
-        paymentUrl: document.getElementById("pPayment").value.trim(),
-        deliveryUrl: document.getElementById("pDelivery").value.trim(),
-        btnText: document.getElementById("pBtnText").value.trim() || "ऑर्डर करा",
-        description: document.getElementById("pDesc").value.trim(),
-        createdAt: serverTimestamp()
-      });
-      alert("प्रॉडक्ट जोडला गेला!");
-      ["pTitle","pPrice","pOldPrice","pPreview","pPayment","pDelivery","pBtnText","pDesc"].forEach(id => document.getElementById(id).value = "");
-      loadProducts();
-    } catch (e) {
-      alert("प्रॉडक्ट सेव्ह त्रुटी: " + e.message);
-    }
-  };
-
   async function loadProducts() {
     const tbody = document.getElementById("productsBody");
     try {
       const snap = await getDocs(collection(db, "products"));
+      if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="4">अजून प्रॉडक्ट्स नाहीत. वरील हिरवे बटण दाबून 4 प्रॉडक्ट्स जोडा.</td></tr>';
+        return;
+      }
       tbody.innerHTML = "";
       snap.forEach((d) => {
         const p = d.data();
-        tbody.innerHTML += `
-          <tr>
-            <td>${p.title}</td>
-            <td>${p.price > 0 ? "₹" + p.price : "लवकरच"}</td>
-            <td>${p.category || ""}</td>
-            <td><button class="btn btn-danger" onclick="deleteProduct('${d.id}')">Delete</button></td>
-          </tr>
-        `;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${p.title}</td><td>${p.price > 0 ? "₹" + p.price : "लवकरच"}</td><td>${p.category || ""}</td><td></td>`;
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          if (!confirm("हा प्रॉडक्ट डिलीट करायचा का?")) return;
+          await deleteDoc(doc(db, "products", d.id));
+          loadProducts();
+        });
+        tr.lastElementChild.appendChild(delBtn);
+        tbody.appendChild(tr);
       });
     } catch (e) {
       tbody.innerHTML = `<tr><td colspan="4" style="color:#f87171;">${e.message}</td></tr>`;
     }
   }
-
-  window.deleteProduct = async (id) => {
-    if (!confirm("हा प्रॉडक्ट डिलीट करायचा का?")) return;
-    await deleteDoc(doc(db, "products", id));
-    loadProducts();
-  };
 
   async function loadOrders() {
     const tbody = document.getElementById("ordersBody");
+    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
+    let allOrders = localOrders.map((o, idx) => ({ id: "local-" + idx, isLocal: true, ...o }));
+
     try {
       const snap = await getDocs(collection(db, "orders"));
-      tbody.innerHTML = "";
-      snap.forEach((d) => {
-        const o = d.data();
-        tbody.innerHTML += `
-          <tr>
-            <td>${o.userEmail}</td>
-            <td>${o.productTitle}</td>
-            <td>₹${o.price}</td>
-            <td>
-              <select onchange="updateOrderStatus('${d.id}', this.value)">
-                <option value="Pending" ${o.status === "Pending" ? "selected" : ""}>Pending</option>
-                <option value="Paid" ${o.status === "Paid" ? "selected" : ""}>Paid</option>
-                <option value="Completed" ${o.status === "Completed" ? "selected" : ""}>Completed (Link अनलॉक करा)</option>
-              </select>
-            </td>
-          </tr>
-        `;
-      });
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="4" style="color:#f87171;">${e.message}</td></tr>`;
-    }
-  }
+      snap.forEach((d) => allOrders.push({ id: d.id, isLocal: false, ...d.data() }));
+    } catch (e) {}
 
-  window.updateOrderStatus = async (id, status) => {
-    await updateDoc(doc(db, "orders", id), { status });
-    alert("स्टेटस अपडेट झाला: " + status);
-  };
+    const seen = new Set();
+    const uniqueOrders = allOrders.filter((o) => {
+      const key = `${o.userEmail}-${o.productTitle}-${o.orderDetails || ""}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    if (uniqueOrders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4">अजून कोणतीही ऑर्डर नाही.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = "";
+    uniqueOrders.forEach((o) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${o.userEmail || "-"}</td>
+        <td>${o.productTitle}<br><small style="color:#94a3b8;">${o.orderDetails || ""}</small></td>
+        <td>₹${o.price || 0}</td>
+        <td></td>
+      `;
+      const sel = document.createElement("select");
+      ["Pending", "Paid", "Completed"].forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st === "Completed" ? "Completed (Link अनलॉक करा)" : st;
+        if (o.status === st) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", async () => {
+        if (!o.isLocal) {
+          await updateDoc(doc(db, "orders", o.id), { status: sel.value });
+        }
+        alert("स्टेटस अपडेट झाला: " + sel.value);
+      });
+      tr.lastElementChild.appendChild(sel);
+      tbody.appendChild(tr);
+    });
+  }
 </script>
 </body>
 </html>
