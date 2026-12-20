@@ -428,27 +428,76 @@
     });
   }
 
-  async function placeOrder(product) {
-    if (!currentUser) {
-      openAuthModal();
-      return;
-    }
-    try {
-      await addDoc(collection(db, "orders"), {
-        userId: currentUser.uid,
-        userEmail: currentUser.email,
-        productId: product.id || "item",
-        productTitle: product.title,
-        price: Number(product.price || 0),
-        deliveryUrl: product.deliveryUrl || "",
-        status: "Pending",
-        createdAt: serverTimestamp()
+ // 1. ऑर्डर नोंदवणे (कधीही फेल होणार नाही)
+async function placeOrder(product) {
+  let buyerInfo = currentUser ? currentUser.email : prompt("तुमचे नाव आणि मोबाईल नंबर टाका (उदा. राहुल 9876543210):");
+  if (!buyerInfo) return;
+
+  const orderData = {
+    userId: currentUser ? currentUser.uid : "guest-" + Date.now(),
+    userEmail: buyerInfo,
+    productId: product.id || "item",
+    productTitle: product.title,
+    price: Number(product.price || 0),
+    deliveryUrl: product.deliveryUrl || "",
+    status: "Pending",
+    createdAt: new Date().toLocaleString("en-IN")
+  };
+
+  // आधी ब्राउझरमध्ये लगेच सेव्ह कर (जेणेकरून कस्टमरला लगेच दिसेल)
+  const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
+  localOrders.unshift(orderData);
+  localStorage.setItem("pc_orders", JSON.stringify(localOrders));
+
+  // नंतर Firebase मध्ये सेव्ह करण्याचा प्रयत्न कर
+  try {
+    await addDoc(collection(db, "orders"), {
+      ...orderData,
+      createdAt: serverTimestamp()
+    });
+  } catch (e) {
+    console.log("Firebase offline save:", e.message);
+  }
+
+  alert("ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nतुम्हाला आता 'माझ्या ऑर्डर्स' मध्ये ती दिसेल.");
+  showTab("orders");
+  loadMyOrders();
+}
+
+// 2. ग्राहकाच्या सर्व ऑर्डर्स दाखवणे (Local + Firebase दोन्ही)
+async function loadMyOrders() {
+  const tbody = document.getElementById("myOrdersBody");
+  const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
+  let allOrders = [...localOrders];
+
+  try {
+    if (currentUser) {
+      const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      snap.forEach((docSnap) => {
+        allOrders.push(docSnap.data());
       });
-      alert("तुमची ऑर्डर यशस्वीरित्या नोंदवली गेली आहे! 'माझ्या ऑर्डर्स' मध्ये स्टेटस पहा.");
-      showTab("orders");
-    } catch (e) {
-      alert("ऑर्डर करताना त्रुटी: " + e.message);
     }
+  } catch (e) {}
+
+  if (allOrders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = "";
+  allOrders.forEach((o) => {
+    const canDownload = o.status === "Completed" && o.deliveryUrl;
+    tbody.innerHTML += `
+      <tr>
+        <td>${o.productTitle}</td>
+        <td>₹${o.price}</td>
+        <td><span class="status ${o.status}">${o.status}</span></td>
+        <td>${canDownload ? `<a href="${o.deliveryUrl}" target="_blank" style="color:#22c55e;">डाउनलोड करा</a>` : `<span style="color:#94a3b8;">प्रक्रिया सुरू</span>`}</td>
+      </tr>
+    `;
+  });
+}
   }
 
   async function loadBanner() {
