@@ -14,6 +14,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     input, textarea, select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; margin-top: 6px; }
     .btn { background: #f59e0b; color: #0f172a; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-blue { background: #3b82f6; color: #fff; }
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
     .hidden { display: none !important; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
@@ -31,7 +32,7 @@
 </header>
 
 <div class="container">
-  <!-- Simple PIN Login (No Firebase auth error!) -->
+  <!-- Admin PIN Login -->
   <div id="loginCard" class="card" style="max-width:400px; margin:60px auto;">
     <h2 style="margin-top:0;">Admin लॉगिन</h2>
     <input type="password" id="adminPin" placeholder="Admin PIN टाका" />
@@ -41,30 +42,39 @@
 
   <!-- Admin Dashboard -->
   <div id="dashboard" class="hidden">
+    
+    <!-- One-Click Bulk Seed Card -->
+    <div class="card" style="border-color: #3b82f6;">
+      <h2 style="margin-top:0; color:#60a5fa;">सर्व ठरलेले प्रॉडक्ट्स एकदाच अ‍ॅड करा</h2>
+      <p style="font-size:0.9rem; color:#cbd5e1;">खालील बटणावर क्लिक केल्यास <b>साखरपुडा PSD पॅक (Razorpay लिंकसह), १००+ मराठी सुविचार PDF पॅक, कस्टम AI मराठी गाणे (Google Form सह), आणि लग्न/वाढदिवस निमंत्रण पॅक</b> एकाच वेळी Firebase मध्ये सेव्ह होतील.</p>
+      <button class="btn btn-blue" onclick="seedAllProducts()">सर्व प्रॉडक्ट्स व पेमेंट लिंक्स अ‍ॅड करा</button>
+    </div>
+
     <!-- 1. Banner / Offer Editor -->
     <div class="card">
       <h2 style="margin-top:0;">स्टोअर बँनर / ऑफर एडिट करा</h2>
       <div class="grid-2">
-        <input id="bTitle" placeholder="मुख्य हेडिंग (उदा. दिवाळी धमाका ऑफर!)" />
-        <input id="bText" placeholder="ऑफर माहिती (उदा. सर्व PSD पॅक्सवर 50% सूट)" />
+        <input id="bTitle" placeholder="मुख्य हेडिंग (उदा. प्रबुद्ध क्रिएशन डिजिटल स्टोअर)" />
+        <input id="bText" placeholder="ऑफर माहिती (उदा. सर्व PSD आणि PDF पॅक्सवर खास सूट)" />
         <input id="bBtnText" placeholder="बटनाचे नाव (उदा. WhatsApp चॅनल जॉईन करा)" />
         <input id="bBtnLink" placeholder="बटनाची लिंक (https://...)" />
       </div>
       <button class="btn" style="margin-top:12px;" onclick="saveBanner()">बँनर अपडेट करा</button>
     </div>
 
-    <!-- 2. Add Product -->
+    <!-- 2. Add Single Product -->
     <div class="card">
       <h2 style="margin-top:0;">नवीन प्रॉडक्ट अ‍ॅड करा</h2>
       <div class="grid-2">
-        <input id="pTitle" placeholder="उदा. 10 साखरपुडा निमंत्रण PSD पॅक" />
-        <input id="pCategory" placeholder="Category (उदा. PSD Pack / PDF / Song)" />
+        <input id="pTitle" placeholder="प्रॉडक्टचे नाव" />
+        <input id="pCategory" placeholder="Category (PSD Pack / PDF / Song)" />
         <input id="pPrice" type="number" placeholder="नवीन किंमत (उदा. 500)" />
         <input id="pOldPrice" type="number" placeholder="जुनी किंमत (उदा. 1499)" />
-        <input id="pPreview" placeholder="Sample/Preview Link (ऐच्छिक)" />
-        <input id="pDelivery" placeholder="Download/Drive Link (ऑर्डर पूर्ण झाल्यावर दिसेल)" />
+        <input id="pPayment" placeholder="Razorpay / Google Form / Payment Link" />
+        <input id="pDelivery" placeholder="Download / Google Drive Link" />
       </div>
-      <textarea id="pDesc" rows="2" placeholder="प्रॉडक्टची थोडक्यात माहिती..." style="margin-top:12px;"></textarea>
+      <input id="pBtnText" placeholder="बटनाचे नाव (उदा. Razorpay ने पैसे भरा / फॉर्म भरा)" style="margin-top:10px;" />
+      <textarea id="pDesc" rows="2" placeholder="प्रॉडक्टची थोडक्यात माहिती..." style="margin-top:10px;"></textarea>
       <button class="btn" style="margin-top:12px;" onclick="addProduct()">प्रॉडक्ट सेव्ह करा</button>
     </div>
 
@@ -121,8 +131,6 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-
-  // तुमचा Admin PIN (हा तुम्हाला हवा तेव्हा बदलू शकता)
   const ADMIN_PIN = "Prabuddha@2026";
 
   window.checkPin = () => {
@@ -152,11 +160,59 @@
     loadOrders();
   }
 
-  if (sessionStorage.getItem("pc_admin") === "true") {
-    showDashboard();
-  }
+  if (sessionStorage.getItem("pc_admin") === "true") showDashboard();
 
-  // Banner Functions
+  window.seedAllProducts = async () => {
+    const allProducts = [
+      {
+        title: "10 साखरपुडा निमंत्रण PSD पॅक",
+        category: "PSD Pack",
+        price: 500,
+        oldPrice: 1499,
+        description: "Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 प्रीमियम मराठी साखरपुडा निमंत्रण पत्रिका (Layered PSD).",
+        paymentUrl: "https://rzp.io/rzp/sXGU6Rw",
+        deliveryUrl: "https://drive.google.com/drive/folders/1rXRNch0L3TvqKhVR1FmCTjaUffS2rB1h?usp=drive_link",
+        btnText: "Razorpay ने खरेदी करा (₹500)"
+      },
+      {
+        title: "100+ मराठी सुविचार PDF पॅक",
+        category: "PDF Pack",
+        price: 99,
+        oldPrice: 299,
+        description: "आई-वडील, कुटुंब आणि प्रेरणादायी 110 निवडक मराठी सुविचारांचे आकर्षक PDF संकलन.",
+        paymentUrl: "",
+        deliveryUrl: "https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link",
+        btnText: "ऑर्डर करा (₹99)"
+      },
+      {
+        title: "कस्टम AI मराठी गाणे",
+        category: "Custom Song",
+        price: 499,
+        oldPrice: 999,
+        description: "लग्न, वाढदिवस किंवा कार्यक्रमासाठी तुमच्या नावाने व कथेनुसार तयार केलेले खास मराठी AI गाणे.",
+        paymentUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
+        deliveryUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
+        btnText: "गाण्यासाठी फॉर्म भरा"
+      },
+      {
+        title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक",
+        category: "Coming Soon",
+        price: 0,
+        oldPrice: null,
+        description: "लवकरच येत आहे! अपडेट्स आणि खास लॉन्च ऑफरसाठी WhatsApp चॅनल जॉईन करा.",
+        paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R",
+        deliveryUrl: "",
+        btnText: "WhatsApp वर अपडेट मिळवा"
+      }
+    ];
+
+    for (const p of allProducts) {
+      await addDoc(collection(db, "products"), { ...p, createdAt: serverTimestamp() });
+    }
+    alert("सर्व ४ प्रॉडक्ट्स त्यांच्या पेमेंट व फॉर्म लिंक्ससह अ‍ॅड झाले! आता index.html रिफ्रेश करून पहा.");
+    loadProducts();
+  };
+
   async function loadBannerForm() {
     const snap = await getDoc(doc(db, "settings", "banner"));
     if (snap.exists()) {
@@ -176,21 +232,21 @@
       btnLink: document.getElementById("bBtnLink").value.trim(),
       updatedAt: serverTimestamp()
     });
-    alert("बँनर यशस्वीरित्या अपडेट झाला! आता index.html रिफ्रेश करून पहा.");
+    alert("बँनर यशस्वीरित्या अपडेट झाला!");
   };
 
-  // Product Functions
   window.addProduct = async () => {
     const title = document.getElementById("pTitle").value.trim();
     const price = document.getElementById("pPrice").value;
-    if (!title || !price) return alert("कृपया प्रॉडक्टचे नाव आणि किंमत भरा.");
+    if (!title) return alert("कृपया प्रॉडक्टचे नाव भरा.");
     await addDoc(collection(db, "products"), {
       title,
       category: document.getElementById("pCategory").value.trim() || "Digital",
-      price: Number(price),
+      price: Number(price || 0),
       oldPrice: document.getElementById("pOldPrice").value ? Number(document.getElementById("pOldPrice").value) : null,
-      previewUrl: document.getElementById("pPreview").value.trim(),
+      paymentUrl: document.getElementById("pPayment").value.trim(),
       deliveryUrl: document.getElementById("pDelivery").value.trim(),
+      btnText: document.getElementById("pBtnText").value.trim() || "ऑर्डर करा",
       description: document.getElementById("pDesc").value.trim(),
       createdAt: serverTimestamp()
     });
@@ -198,8 +254,9 @@
     document.getElementById("pTitle").value = "";
     document.getElementById("pPrice").value = "";
     document.getElementById("pOldPrice").value = "";
-    document.getElementById("pPreview").value = "";
+    document.getElementById("pPayment").value = "";
     document.getElementById("pDelivery").value = "";
+    document.getElementById("pBtnText").value = "";
     document.getElementById("pDesc").value = "";
     loadProducts();
   };
@@ -213,7 +270,7 @@
       tbody.innerHTML += `
         <tr>
           <td>${p.title}</td>
-          <td>₹${p.price}</td>
+          <td>${p.price > 0 ? "₹" + p.price : "लवकरच"}</td>
           <td>${p.category || ""}</td>
           <td><button class="btn btn-danger" onclick="deleteProduct('${d.id}')">Delete</button></td>
         </tr>
@@ -227,7 +284,6 @@
     loadProducts();
   };
 
-  // Order Functions
   async function loadOrders() {
     const tbody = document.getElementById("ordersBody");
     const snap = await getDocs(collection(db, "orders"));
