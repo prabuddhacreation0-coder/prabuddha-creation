@@ -33,6 +33,10 @@
     .preview-box { max-width: 720px; text-align: center; }
     .preview-box img { max-width: 100%; max-height: 70vh; border-radius: 8px; border: 1px solid #334155; }
     input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    .pw-wrapper { position: relative; display: flex; align-items: center; }
+    .pw-wrapper input { padding-right: 40px; }
+    .pw-toggle { position: absolute; right: 10px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; padding: 4px; }
+    .pw-toggle:hover { color: #f59e0b; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #1e293b; border-radius: 8px; overflow: hidden; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9rem; }
     th { background: #0f172a; color: #fbbf24; }
@@ -95,11 +99,16 @@
   <div class="modal-box">
     <h3 id="authTitle" style="margin-top:0;">ग्राहक लॉगिन</h3>
     <input type="email" id="authEmail" placeholder="ईमेल पत्ता" />
-    <input type="password" id="authPassword" placeholder="पासवर्ड (किमान 6 अक्षरे)" />
+    <div class="pw-wrapper">
+      <input type="password" id="authPassword" placeholder="पासवर्ड (किमान 6 अक्षरे)" />
+      <button type="button" class="pw-toggle" onclick="togglePw('authPassword', this)" title="पासवर्ड पहा/लपवा">👁️</button>
+    </div>
     <button class="btn" style="width:100%; margin-top:8px;" onclick="submitEmailAuth()">सबमिट करा</button>
     <p id="authError" style="color:#f87171; font-size:0.85rem; margin:8px 0 0;"></p>
-    <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:0.85rem;">
+    <p id="authMsg" style="color:#4ade80; font-size:0.85rem; margin:8px 0 0;"></p>
+    <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:0.85rem; flex-wrap:wrap; gap:6px;">
       <a href="#" style="color:#f59e0b;" onclick="toggleAuthMode(); return false;" id="toggleAuthText">नवीन अकाउंट बनवा (Signup)</a>
+      <a href="#" style="color:#60a5fa;" onclick="forgotCustomerPassword(); return false;">पासवर्ड विसरलात?</a>
       <a href="#" style="color:#94a3b8;" onclick="closeAuthModal(); return false;">बंद करा</a>
     </div>
   </div>
@@ -118,7 +127,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, collection, getDocs, getDoc, doc, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -137,7 +146,6 @@
   let currentUser = null;
   let isSignup = false;
 
-  // Default Products (Firebase रिकामे असल्यास लगेच दिसतील)
   const fallbackProducts = [
     {
       id: "default-1",
@@ -146,7 +154,7 @@
       price: 500,
       oldPrice: 1499,
       description: "Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 प्रीमियम मराठी साखरपुडा निमंत्रण पत्रिका (Layered PSD).",
-      previewUrl: "preview-psd.jpg",
+      previewUrl: "1 psd - dks.jpg","2 psd - dks","3 psd - dks","4 psd - dks"."5 psd - dks",
       paymentUrl: "https://rzp.io/rzp/sXGU6Rw",
       deliveryUrl: "https://drive.google.com/drive/folders/1rXRNch0L3TvqKhVR1FmCTjaUffS2rB1h?usp=drive_link",
       btnText: "Razorpay ने खरेदी करा (₹500)"
@@ -158,7 +166,7 @@
       price: 99,
       oldPrice: 299,
       description: "आई-वडील, कुटुंब आणि प्रेरणादायी 110 निवडक मराठी सुविचारांचे आकर्षक PDF संकलन.",
-      previewUrl: "preview-pdf.jpg",
+      previewUrl: "Suvichar.jpg",
       paymentUrl: "",
       deliveryUrl: "https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link",
       btnText: "ऑर्डर करा (₹99)"
@@ -193,24 +201,53 @@
     }
   ];
 
-  // Auth Controls
+  window.togglePw = (id, btn) => {
+    const el = document.getElementById(id);
+    if (el.type === "password") {
+      el.type = "text";
+      btn.textContent = "🙈";
+    } else {
+      el.type = "password";
+      btn.textContent = "👁️";
+    }
+  };
+
   window.openAuthModal = () => document.getElementById("authModal").classList.remove("hidden");
   window.closeAuthModal = () => {
     document.getElementById("authModal").classList.add("hidden");
     document.getElementById("authError").textContent = "";
+    document.getElementById("authMsg").textContent = "";
   };
   window.toggleAuthMode = () => {
     isSignup = !isSignup;
     document.getElementById("authTitle").textContent = isSignup ? "नवीन अकाउंट बनवा" : "ग्राहक लॉगिन";
     document.getElementById("toggleAuthText").textContent = isSignup ? "आधीच अकाउंट आहे? लॉगिन करा" : "नवीन अकाउंट बनवा (Signup)";
   };
+
+  window.forgotCustomerPassword = async () => {
+    const email = document.getElementById("authEmail").value.trim();
+    const errEl = document.getElementById("authError");
+    const msgEl = document.getElementById("authMsg");
+    errEl.textContent = "";
+    msgEl.textContent = "";
+    if (!email) {
+      errEl.textContent = "कृपया आधी वर तुमचा ईमेल पत्ता टाका.";
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      msgEl.textContent = "पासवर्ड रीसेट लिंक तुमच्या ईमेलवर पाठवली आहे!";
+    } catch (e) {
+      errEl.textContent = e.message;
+    }
+  };
+
   window.showTab = (tab) => {
     document.getElementById("storeSection").classList.toggle("hidden", tab !== "store");
     document.getElementById("ordersSection").classList.toggle("hidden", tab !== "orders");
     if (tab === "orders" && currentUser) loadMyOrders();
   };
 
-  // Preview Controls
   window.openPreview = (url, title) => {
     if (!url) return alert("नमुना सध्या उपलब्ध नाही.");
     document.getElementById("previewTitle").textContent = title || "नमुना Preview";
@@ -240,7 +277,9 @@
     const email = document.getElementById("authEmail").value.trim();
     const pass = document.getElementById("authPassword").value;
     const errEl = document.getElementById("authError");
+    const msgEl = document.getElementById("authMsg");
     errEl.textContent = "";
+    msgEl.textContent = "";
     try {
       if (isSignup) await createUserWithEmailAndPassword(auth, email, pass);
       else await signInWithEmailAndPassword(auth, email, pass);
@@ -272,7 +311,6 @@
         ? `<a class="btn" style="flex:1;" href="${p.paymentUrl}" target="_blank">${p.btnText || "खरेदी करा"}</a>`
         : `<button class="btn" style="flex:1;" onclick='placeOrder(${safeData})'>${p.btnText || "ऑर्डर करा"}</button>`;
 
-      // 4 MP3 Players for Custom Song
       const audioHtml = (p.category === "Custom Song" || p.song1 || p.songUrl)
         ? `
           <div class="audio-box">
