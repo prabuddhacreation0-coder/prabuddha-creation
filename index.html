@@ -177,7 +177,6 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-    /* स्पष्ट लाल तिरकी क्रॉस लाईन */
     .old-price {
       position: relative;
       display: inline-block;
@@ -357,7 +356,7 @@
         </div>
       </div>
 
-      <!-- 2. Sakharpuda PSD Pack (Drive folder hidden - only JPG sample previews) -->
+      <!-- 2. Sakharpuda PSD Pack -->
       <div class="card">
         <div class="card-thumb">
           💍
@@ -380,7 +379,7 @@
         </div>
       </div>
 
-      <!-- 3. Marathi Suvichar PDF Pack (PDF hidden - only text samples) -->
+      <!-- 3. Marathi Suvichar PDF Pack (Old: ₹299, New: ₹99) -->
       <div class="card">
         <div class="card-thumb">
           📖
@@ -390,11 +389,15 @@
           <div class="card-title">100+ मराठी सुविचार PDF पॅक</div>
           <div class="card-desc">प्रेरणादायी, कौटुंबिक आणि संस्कारक्षम मराठी सुविचारांचा सुंदर संग्रह — सोशल मीडिया पोस्ट्स आणि वाचनासाठी उत्तम.</div>
           <div class="price-row">
-            <span class="price">उपलब्ध</span>
+            <span class="old-price">₹299</span>
+            <span class="price">₹99</span>
+            <span class="discount-tag">खास ऑफर!</span>
           </div>
           <div class="card-actions">
             <button class="btn btn-outline" onclick="openModal('suvichar')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
-            <a class="btn btn-wa" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">📝 खरेदीसाठी ऑर्डर करा</a>
+            <a class="btn btn-wa" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">
+              📝 खरेदीसाठी ऑर्डर करा (<span class="old-price">₹299</span> ₹99)
+            </a>
           </div>
         </div>
       </div>
@@ -496,7 +499,8 @@
       },
       suvichar: {
         title: "100+ मराठी सुविचार PDF पॅक (सॅम्पल प्रिव्ह्यू)",
-        price: "चौकशी करा",
+        oldPrice: "₹299",
+        price: "₹99",
         textSamples: [
           "१. आयुष्य हे सायकलसारखे आहे, तोल सांभाळायचा असेल तर पुढे चालत राहावेच लागते.",
           "२. वेळ आणि शब्द जपून वापरा, कारण दोन्ही पुन्हा परत येत नाहीत.",
@@ -556,7 +560,7 @@
         html += `<p class="modal-note">${item.note}</p>`;
         html += `
           <a class="btn btn-wa" style="width:100%;" href="${item.orderLink}" target="_blank" rel="noopener">
-            📝 ऑर्डर फॉर्म भरा (Google Form)
+            📝 ऑर्डर फॉर्म भरा (<span class="old-price">${item.oldPrice}</span> ${item.price})
           </a>
         `;
       }
