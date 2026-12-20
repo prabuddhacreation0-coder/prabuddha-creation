@@ -42,14 +42,6 @@
 
   <!-- Admin Dashboard -->
   <div id="dashboard" class="hidden">
-    
-    <!-- One-Click Bulk Seed Card -->
-    <div class="card" style="border-color: #3b82f6;">
-      <h2 style="margin-top:0; color:#60a5fa;">सर्व ठरलेले प्रॉडक्ट्स एकदाच अ‍ॅड करा</h2>
-      <p style="font-size:0.9rem; color:#cbd5e1;">खालील बटणावर क्लिक केल्यास <b>साखरपुडा PSD पॅक (Razorpay लिंकसह), १००+ मराठी सुविचार PDF पॅक, कस्टम AI मराठी गाणे (Google Form सह), आणि लग्न/वाढदिवस निमंत्रण पॅक</b> एकाच वेळी Firebase मध्ये सेव्ह होतील.</p>
-      <button class="btn btn-blue" onclick="seedAllProducts()">सर्व प्रॉडक्ट्स व पेमेंट लिंक्स अ‍ॅड करा</button>
-    </div>
-
     <!-- 1. Banner / Offer Editor -->
     <div class="card">
       <h2 style="margin-top:0;">स्टोअर बँनर / ऑफर एडिट करा</h2>
@@ -67,13 +59,13 @@
       <h2 style="margin-top:0;">नवीन प्रॉडक्ट अ‍ॅड करा</h2>
       <div class="grid-2">
         <input id="pTitle" placeholder="प्रॉडक्टचे नाव" />
-        <input id="pCategory" placeholder="Category (PSD Pack / PDF / Song)" />
+        <input id="pCategory" placeholder="Category (PSD Pack / PDF Pack / Song)" />
         <input id="pPrice" type="number" placeholder="नवीन किंमत (उदा. 500)" />
         <input id="pOldPrice" type="number" placeholder="जुनी किंमत (उदा. 1499)" />
-        <input id="pPayment" placeholder="Razorpay / Google Form / Payment Link" />
+        <input id="pPayment" placeholder="Razorpay / Google Form Link" />
         <input id="pDelivery" placeholder="Download / Google Drive Link" />
       </div>
-      <input id="pBtnText" placeholder="बटनाचे नाव (उदा. Razorpay ने पैसे भरा / फॉर्म भरा)" style="margin-top:10px;" />
+      <input id="pBtnText" placeholder="बटनाचे नाव (उदा. Razorpay ने खरेदी करा)" style="margin-top:10px;" />
       <textarea id="pDesc" rows="2" placeholder="प्रॉडक्टची थोडक्यात माहिती..." style="margin-top:10px;"></textarea>
       <button class="btn" style="margin-top:12px;" onclick="addProduct()">प्रॉडक्ट सेव्ह करा</button>
     </div>
@@ -98,7 +90,7 @@
 
     <!-- 4. Products List -->
     <div class="card">
-      <h2 style="margin-top:0;">सध्याचे प्रॉडक्ट्स</h2>
+      <h2 style="margin-top:0;">सध्याचे प्रॉडक्ट्स (Firebase)</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -162,120 +154,83 @@
 
   if (sessionStorage.getItem("pc_admin") === "true") showDashboard();
 
-  window.seedAllProducts = async () => {
-    const allProducts = [
-      {
-        title: "10 साखरपुडा निमंत्रण PSD पॅक",
-        category: "PSD Pack",
-        price: 500,
-        oldPrice: 1499,
-        description: "Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 प्रीमियम मराठी साखरपुडा निमंत्रण पत्रिका (Layered PSD).",
-        paymentUrl: "https://rzp.io/rzp/sXGU6Rw",
-        deliveryUrl: "https://drive.google.com/drive/folders/1rXRNch0L3TvqKhVR1FmCTjaUffS2rB1h?usp=drive_link",
-        btnText: "Razorpay ने खरेदी करा (₹500)"
-      },
-      {
-        title: "100+ मराठी सुविचार PDF पॅक",
-        category: "PDF Pack",
-        price: 99,
-        oldPrice: 299,
-        description: "आई-वडील, कुटुंब आणि प्रेरणादायी 110 निवडक मराठी सुविचारांचे आकर्षक PDF संकलन.",
-        paymentUrl: "",
-        deliveryUrl: "https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link",
-        btnText: "ऑर्डर करा (₹99)"
-      },
-      {
-        title: "कस्टम AI मराठी गाणे",
-        category: "Custom Song",
-        price: 499,
-        oldPrice: 999,
-        description: "लग्न, वाढदिवस किंवा कार्यक्रमासाठी तुमच्या नावाने व कथेनुसार तयार केलेले खास मराठी AI गाणे.",
-        paymentUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
-        deliveryUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
-        btnText: "गाण्यासाठी फॉर्म भरा"
-      },
-      {
-        title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक",
-        category: "Coming Soon",
-        price: 0,
-        oldPrice: null,
-        description: "लवकरच येत आहे! अपडेट्स आणि खास लॉन्च ऑफरसाठी WhatsApp चॅनल जॉईन करा.",
-        paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R",
-        deliveryUrl: "",
-        btnText: "WhatsApp वर अपडेट मिळवा"
-      }
-    ];
-
-    for (const p of allProducts) {
-      await addDoc(collection(db, "products"), { ...p, createdAt: serverTimestamp() });
-    }
-    alert("सर्व ४ प्रॉडक्ट्स त्यांच्या पेमेंट व फॉर्म लिंक्ससह अ‍ॅड झाले! आता index.html रिफ्रेश करून पहा.");
-    loadProducts();
-  };
-
   async function loadBannerForm() {
-    const snap = await getDoc(doc(db, "settings", "banner"));
-    if (snap.exists()) {
-      const b = snap.data();
-      document.getElementById("bTitle").value = b.title || "";
-      document.getElementById("bText").value = b.text || "";
-      document.getElementById("bBtnText").value = b.btnText || "";
-      document.getElementById("bBtnLink").value = b.btnLink || "";
-    }
+    try {
+      const snap = await getDoc(doc(db, "settings", "banner"));
+      if (snap.exists()) {
+        const b = snap.data();
+        document.getElementById("bTitle").value = b.title || "";
+        document.getElementById("bText").value = b.text || "";
+        document.getElementById("bBtnText").value = b.btnText || "";
+        document.getElementById("bBtnLink").value = b.btnLink || "";
+      }
+    } catch (e) {}
   }
 
   window.saveBanner = async () => {
-    await setDoc(doc(db, "settings", "banner"), {
-      title: document.getElementById("bTitle").value.trim(),
-      text: document.getElementById("bText").value.trim(),
-      btnText: document.getElementById("bBtnText").value.trim(),
-      btnLink: document.getElementById("bBtnLink").value.trim(),
-      updatedAt: serverTimestamp()
-    });
-    alert("बँनर यशस्वीरित्या अपडेट झाला!");
+    try {
+      await setDoc(doc(db, "settings", "banner"), {
+        title: document.getElementById("bTitle").value.trim(),
+        text: document.getElementById("bText").value.trim(),
+        btnText: document.getElementById("bBtnText").value.trim(),
+        btnLink: document.getElementById("bBtnLink").value.trim(),
+        updatedAt: serverTimestamp()
+      });
+      alert("बँनर यशस्वीरित्या अपडेट झाला!");
+    } catch (e) {
+      alert("बँनर सेव्ह त्रुटी: " + e.message);
+    }
   };
 
   window.addProduct = async () => {
     const title = document.getElementById("pTitle").value.trim();
     const price = document.getElementById("pPrice").value;
     if (!title) return alert("कृपया प्रॉडक्टचे नाव भरा.");
-    await addDoc(collection(db, "products"), {
-      title,
-      category: document.getElementById("pCategory").value.trim() || "Digital",
-      price: Number(price || 0),
-      oldPrice: document.getElementById("pOldPrice").value ? Number(document.getElementById("pOldPrice").value) : null,
-      paymentUrl: document.getElementById("pPayment").value.trim(),
-      deliveryUrl: document.getElementById("pDelivery").value.trim(),
-      btnText: document.getElementById("pBtnText").value.trim() || "ऑर्डर करा",
-      description: document.getElementById("pDesc").value.trim(),
-      createdAt: serverTimestamp()
-    });
-    alert("प्रॉडक्ट जोडला गेला!");
-    document.getElementById("pTitle").value = "";
-    document.getElementById("pPrice").value = "";
-    document.getElementById("pOldPrice").value = "";
-    document.getElementById("pPayment").value = "";
-    document.getElementById("pDelivery").value = "";
-    document.getElementById("pBtnText").value = "";
-    document.getElementById("pDesc").value = "";
-    loadProducts();
+    try {
+      await addDoc(collection(db, "products"), {
+        title,
+        category: document.getElementById("pCategory").value.trim() || "Digital",
+        price: Number(price || 0),
+        oldPrice: document.getElementById("pOldPrice").value ? Number(document.getElementById("pOldPrice").value) : null,
+        paymentUrl: document.getElementById("pPayment").value.trim(),
+        deliveryUrl: document.getElementById("pDelivery").value.trim(),
+        btnText: document.getElementById("pBtnText").value.trim() || "ऑर्डर करा",
+        description: document.getElementById("pDesc").value.trim(),
+        createdAt: serverTimestamp()
+      });
+      alert("प्रॉडक्ट जोडला गेला!");
+      document.getElementById("pTitle").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pOldPrice").value = "";
+      document.getElementById("pPayment").value = "";
+      document.getElementById("pDelivery").value = "";
+      document.getElementById("pBtnText").value = "";
+      document.getElementById("pDesc").value = "";
+      loadProducts();
+    } catch (e) {
+      alert("प्रॉडक्ट सेव्ह त्रुटी: " + e.message);
+    }
   };
 
   async function loadProducts() {
     const tbody = document.getElementById("productsBody");
-    const snap = await getDocs(collection(db, "products"));
-    tbody.innerHTML = "";
-    snap.forEach((d) => {
-      const p = d.data();
-      tbody.innerHTML += `
-        <tr>
-          <td>${p.title}</td>
-          <td>${p.price > 0 ? "₹" + p.price : "लवकरच"}</td>
-          <td>${p.category || ""}</td>
-          <td><button class="btn btn-danger" onclick="deleteProduct('${d.id}')">Delete</button></td>
-        </tr>
-      `;
-    });
+    try {
+      const snap = await getDocs(collection(db, "products"));
+      tbody.innerHTML = "";
+      snap.forEach((d) => {
+        const p = d.data();
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.title}</td>
+            <td>${p.price > 0 ? "₹" + p.price : "लवकरच"}</td>
+            <td>${p.category || ""}</td>
+            <td><button class="btn btn-danger" onclick="deleteProduct('${d.id}')">Delete</button></td>
+          </tr>
+        `;
+      });
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:#f87171;">${e.message}</td></tr>`;
+    }
   }
 
   window.deleteProduct = async (id) => {
@@ -286,25 +241,29 @@
 
   async function loadOrders() {
     const tbody = document.getElementById("ordersBody");
-    const snap = await getDocs(collection(db, "orders"));
-    tbody.innerHTML = "";
-    snap.forEach((d) => {
-      const o = d.data();
-      tbody.innerHTML += `
-        <tr>
-          <td>${o.userEmail}</td>
-          <td>${o.productTitle}</td>
-          <td>₹${o.price}</td>
-          <td>
-            <select onchange="updateOrderStatus('${d.id}', this.value)">
-              <option value="Pending" ${o.status === "Pending" ? "selected" : ""}>Pending</option>
-              <option value="Paid" ${o.status === "Paid" ? "selected" : ""}>Paid</option>
-              <option value="Completed" ${o.status === "Completed" ? "selected" : ""}>Completed (Link अनलॉक करा)</option>
-            </select>
-          </td>
-        </tr>
-      `;
-    });
+    try {
+      const snap = await getDocs(collection(db, "orders"));
+      tbody.innerHTML = "";
+      snap.forEach((d) => {
+        const o = d.data();
+        tbody.innerHTML += `
+          <tr>
+            <td>${o.userEmail}</td>
+            <td>${o.productTitle}</td>
+            <td>₹${o.price}</td>
+            <td>
+              <select onchange="updateOrderStatus('${d.id}', this.value)">
+                <option value="Pending" ${o.status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Paid" ${o.status === "Paid" ? "selected" : ""}>Paid</option>
+                <option value="Completed" ${o.status === "Completed" ? "selected" : ""}>Completed (Link अनलॉक करा)</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:#f87171;">${e.message}</td></tr>`;
+    }
   }
 
   window.updateOrderStatus = async (id, status) => {
