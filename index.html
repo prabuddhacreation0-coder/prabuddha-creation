@@ -1,437 +1,4 @@
-<!DOCTYPE html>
-<html lang="mr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>प्रबुद्ध क्रिएशन | मराठी डिजिटल स्टोअर</title>
-  <meta name="description" content="मराठी साखरपुडा व लग्न निमंत्रण PSD पॅक, वाढदिवस बॅनर, मराठी सुविचार PDF पॅक आणि कस्टम AI मराठी गाणी - प्रबुद्ध क्रिएशन." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --primary: #d97706;
-      --primary-dark: #b45309;
-      --accent: #7c2d12;
-      --bg: #fffbf5;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --wa: #16a34a;
-      --wa-dark: #15803d;
-      --border: #fed7aa;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Noto Sans Devanagari', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    .offer-bar {
-      background: linear-gradient(90deg, #9a3412, #d97706, #9a3412);
-      color: #fff;
-      text-align: center;
-      padding: 10px 14px;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-    .offer-bar a {
-      color: #fef08a;
-      text-decoration: underline;
-      margin-left: 6px;
-    }
-
-    header {
-      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 36px 20px 30px;
-      text-align: center;
-    }
-    header h1 {
-      font-size: 2.1rem;
-      color: var(--accent);
-      font-weight: 800;
-      margin-bottom: 8px;
-      animation: fadeDown 0.6s ease;
-    }
-    header p {
-      max-width: 680px;
-      margin: 0 auto 18px;
-      color: #4b5563;
-      font-size: 1rem;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.94rem;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
-      font-family: inherit;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
-    }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-wa {
-      background: var(--wa);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
-    }
-    .btn-wa:hover { background: var(--wa-dark); }
-    .btn-outline {
-      background: #fff;
-      color: var(--accent);
-      border: 1.5px solid var(--border);
-    }
-    .btn-outline:hover { background: #fff7ed; }
-
-    main {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 32px 16px 60px;
-    }
-    .section-title {
-      text-align: center;
-      font-size: 1.55rem;
-      color: var(--accent);
-      margin-bottom: 26px;
-      font-weight: 800;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 22px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 6px 20px rgba(124, 45, 18, 0.06);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      animation: fadeUp 0.6s ease both;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 26px rgba(124, 45, 18, 0.12);
-    }
-    .card-thumb {
-      background: linear-gradient(135deg, #ffedd5, #fed7aa);
-      height: 145px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      color: var(--accent);
-      position: relative;
-    }
-    .badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .badge-green { background: #15803d; }
-    .card-body {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    .card-desc {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-      flex: 1;
-    }
-    .price-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .price {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: #9a3412;
-    }
-    .card-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 18px;
-      padding: 22px 20px;
-      position: relative;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      animation: fadeUp 0.25s ease;
-    }
-    .modal-close {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      background: #f3f4f6;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1.2rem;
-      cursor: pointer;
-      color: #374151;
-    }
-    .modal h2 {
-      font-size: 1.25rem;
-      color: var(--accent);
-      text-align: center;
-      margin-bottom: 14px;
-      padding-right: 28px;
-    }
-    .audio-box {
-      background: #fff7ed;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .audio-label {
-      font-weight: 700;
-      color: var(--accent);
-      font-size: 0.95rem;
-      margin-bottom: 6px;
-    }
-    .drive-frame {
-      width: 100%;
-      height: 62px;
-      border: none;
-      border-radius: 8px;
-      background: #fff;
-    }
-    .preview-img {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      display: block;
-    }
-    .modal-note {
-      font-size: 0.88rem;
-      color: #4b5563;
-      text-align: center;
-      margin: 10px 0 14px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 24px 16px;
-      background: #fff7ed;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
-</head>
-<body>
-
-  <div class="offer-bar">
-    🎉 नवीन ऑफर्स आणि फ्री सॅम्पल्ससाठी आमच्या WhatsApp चॅनेलला जॉईन करा!
-    <a href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" rel="noopener">आत्ताच जॉईन करा</a>
-  </div>
-
-  <header>
-    <h1>प्रबुद्ध क्रिएशन</h1>
-    <p>मराठी साखरपुडा व लग्न निमंत्रण PSD पॅक, वाढदिवस बॅनर, मराठी सुविचार PDF पॅक, पुस्तके आणि तुमच्या आवडीची कस्टम AI मराठी गाणी — एकाच ठिकाणी!</p>
-    <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" rel="noopener">
-      📢 WhatsApp चॅनेल जॉईन करा
-    </a>
-  </header>
-
-  <main>
-    <h2 class="section-title">आमची सर्व उत्पादने</h2>
-    <div class="grid">
-
-      <!-- 1. Custom AI Marathi Song -->
-      <div class="card">
-        <div class="card-thumb">
-          🎵
-          <span class="badge">लोकप्रिय</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title">कस्टम AI मराठी गाणे</div>
-          <div class="card-desc">लग्न, वाढदिवस, गाव किंवा खास व्यक्तीसाठी तुमच्या शब्दांत बनवलेले ओरिजिनल मराठी गाणे. आधी सॅम्पल ऐका आणि मग ऑर्डर करा!</div>
-          <div class="price-row">
-            <span class="price">₹599</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-primary" onclick="openModal('song')">🎧 सॅम्पल गाणी ऐका</button>
-            <a class="btn btn-wa" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">📝 ऑर्डर फॉर्म भरा</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. Sakharpuda PSD Pack (Drive HIDDEN - Only Sample Preview + Razorpay) -->
-      <div class="card">
-        <div class="card-thumb">
-          💍
-          <span class="badge">10 PSD पॅक</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title">10 साखरपुडा निमंत्रण PSD पॅक</div>
-          <div class="card-desc">Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 आकर्षक मराठी साखरपुडा निमंत्रण पत्रिकांचे पूर्ण लेयर्ड PSD पॅक.</div>
-          <div class="price-row">
-            <span class="price">₹500</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-outline" onclick="openModal('sakharpuda')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
-            <a class="btn btn-primary" href="https://rzp.io/rzp/sXGU6Rw" target="_blank" rel="noopener">💳 आत्ताच खरेदी करा (Razorpay)</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Marathi Suvichar PDF Pack (Drive HIDDEN - Only Sample Preview) -->
-      <div class="card">
-        <div class="card-thumb">
-          📖
-          <span class="badge">PDF पॅक</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title">100+ मराठी सुविचार PDF पॅक</div>
-          <div class="card-desc">प्रेरणादायी, कौटुंबिक आणि संस्कारक्षम मराठी सुविचारांचा सुंदर संग्रह — सोशल मीडिया पोस्ट्स आणि वाचनासाठी उत्तम.</div>
-          <div class="price-row">
-            <span class="price">उपलब्ध</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-outline" onclick="openModal('suvichar')">👀 सॅम्पल प्रिव्ह्यू पहा</button>
-            <a class="btn btn-wa" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">📝 खरेदीसाठी ऑर्डर करा</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Wedding Invitation PSD Pack -->
-      <div class="card">
-        <div class="card-thumb">
-          💒
-          <span class="badge">PSD पॅक</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title">लग्न निमंत्रण पत्रिका PSD पॅक</div>
-          <div class="card-desc">पारंपारिक आणि मॉडर्न डिझाइनमधील मराठी लग्न निमंत्रण पत्रिकांचे एडिटेबल PSD टेम्प्लेट्स.</div>
-          <div class="price-row">
-            <span class="price">लवकरच येत आहे</span>
-          </div>
-          <div class="card-actions">
-            <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" rel="noopener">📢 अपडेट्ससाठी चॅनेल जॉईन करा</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. Birthday Banner & Invitation PSD -->
-      <div class="card">
-        <div class="card-thumb">
-          🎂
-          <span class="badge">PSD पॅक</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title">वाढदिवस बॅनर व निमंत्रण PSD पॅक</div>
-          <div class="card-desc">वाढदिवसाचे आकर्षक सोशल मीडिया पोस्टर्स, बॅनर्स आणि निमंत्रण कार्ड्सचे एडिटेबल PSD डिझाइन्स.</div>
-          <div class="price-row">
-            <span class="price">लवकरच येत आहे</span>
-          </div>
-          <div class="card-actions">
-            <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" rel="noopener">📢 अपडेट्ससाठी चॅनेल जॉईन करा</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. Physical Book -->
-      <div class="card">
-        <div class="card-thumb">
-          📚
-          <span class="badge badge-green">स्टॉक: 10 प्रती</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title">मराठी पुस्तक (होम डिलिव्हरी)</div>
-          <div class="card-desc">मर्यादित स्टॉक उपलब्ध (फक्त 10 प्रती). घरपोच डिलिव्हरीसह तुमची प्रत आजच बुक करा!</div>
-          <div class="price-row">
-            <span class="price">चौकशी करा</span>
-          </div>
-          <div class="card-actions">
-            <a class="btn btn-wa" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">📦 ऑर्डर / चौकशी करा</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </main>
-
-  <!-- Modal -->
-  <div class="modal-overlay" id="productModal" onclick="handleOverlayClick(event)">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal()">×</button>
-      <h2 id="modalTitle"></h2>
-      <div id="modalContent"></div>
-    </div>
-  </div>
-
-  <footer>
-    © 2026 प्रबुद्ध क्रिएशन (Prabuddha Creation). सर्व हक्क राखीव.
-  </footer>
-
-  <script>
-    const PRODUCTS = {
+const PRODUCTS = {
       song: {
         title: "कस्टम AI मराठी गाणे (सॅम्पल)",
         price: "₹599",
@@ -445,16 +12,27 @@
       sakharpuda: {
         title: "10 साखरपुडा निमंत्रण PSD पॅक (सॅम्पल प्रिव्ह्यू)",
         price: "₹500",
-        previews: ["preview-sakharpuda.jpg"],
+        // Fakt JPG sample previews (PSD files ani Drive folder hidden aahet)
+        drivePreviews: [
+          { label: "सॅम्पल १", src: "https://drive.google.com/file/d/10Qtd50NwTG_iM_iWlfPJ-DRipOEIipoq/preview" },
+          { label: "सॅम्पल २", src: "https://drive.google.com/file/d/1BoOP5v6poyaF6M7BDzjCgkKPCDrEqA6X/preview" },
+          { label: "सॅम्पल ३", src: "https://drive.google.com/file/d/1ofAmjf-bc-g99dTFZA38ZibXH5sJQV-A/preview" }
+        ],
         payLink: "https://rzp.io/rzp/sXGU6Rw",
         note: "पेमेंट पूर्ण होताच तुम्हाला संपूर्ण 10 लेयर्ड PSD फाईल्सची डाउनलोड लिंक मिळेल."
       },
       suvichar: {
         title: "100+ मराठी सुविचार PDF पॅक (सॅम्पल प्रिव्ह्यू)",
         price: "चौकशी करा",
-        previews: ["preview-suvichar.jpg"],
+        // Sampurna PDF safe rahanyasathi fakt 4 sample suvichar
+        textSamples: [
+          "१. आयुष्य हे सायकलसारखे आहे, तोल सांभाळायचा असेल तर पुढे चालत राहावेच लागते.",
+          "२. वेळ आणि शब्द जपून वापरा, कारण दोन्ही पुन्हा परत येत नाहीत.",
+          "३. स्वप्नं ती नसतात जी झोपेत पडतात, स्वप्नं ती असतात जी तुम्हाला झोपू देत नाहीत.",
+          "४. आई-वडिलांच्या चेहऱ्यावरील हसू हेच आपल्या यशाचं खरं सर्टिफिकेट आहे."
+        ],
         orderLink: "https://forms.gle/nTP783dL7dhoD9nRA",
-        note: "संपूर्ण PDF पॅक मिळवण्यासाठी खालील फॉर्म भरा. पेमेंटनंतर फाईल पाठवली जाईल."
+        note: "संपूर्ण ११० मराठी सुविचारांची PDF मिळवण्यासाठी खालील फॉर्म भरा. पेमेंटनंतर फाईल पाठवली जाईल."
       }
     };
 
@@ -478,47 +56,39 @@
             </div>
           `;
         });
-
         html += `
           <p class="modal-note">सॅम्पल ऐकून आवडल्यास खालील फॉर्म भरा. पेमेंट WhatsApp वर घेतले जाईल (${item.price}).</p>
           <a class="btn btn-wa" style="width:100%;" href="https://forms.gle/nTP783dL7dhoD9nRA" target="_blank" rel="noopener">
             📝 ऑर्डर फॉर्म भरा (Google Form)
           </a>
         `;
-      } else if (item.previews && item.previews.length) {
-        item.previews.forEach((imgSrc) => {
-          html += `<img class="preview-img" src="${imgSrc}" alt="${item.title}" />`;
+      } else if (item.drivePreviews && item.drivePreviews.length) {
+        item.drivePreviews.forEach((img) => {
+          html += `
+            <div class="audio-box">
+              <div class="audio-label">${img.label}</div>
+              <iframe src="${img.src}" style="width:100%; height:360px; border:none; border-radius:8px; background:#fff;"></iframe>
+            </div>
+          `;
         });
-
         html += `<p class="modal-note">${item.note}</p>`;
-
-        if (item.payLink) {
-          html += `
-            <a class="btn btn-primary" style="width:100%;" href="${item.payLink}" target="_blank" rel="noopener">
-              💳 आत्ताच खरेदी करा (${item.price})
-            </a>
-          `;
-        } else if (item.orderLink) {
-          html += `
-            <a class="btn btn-wa" style="width:100%;" href="${item.orderLink}" target="_blank" rel="noopener">
-              📝 ऑर्डर फॉर्म भरा (Google Form)
-            </a>
-          `;
-        }
+        html += `
+          <a class="btn btn-primary" style="width:100%;" href="${item.payLink}" target="_blank" rel="noopener">
+            💳 आत्ताच खरेदी करा (${item.price})
+          </a>
+        `;
+      } else if (item.textSamples && item.textSamples.length) {
+        item.textSamples.forEach((quote) => {
+          html += `<div class="audio-box" style="font-size:0.95rem; color:#7c2d12;">${quote}</div>`;
+        });
+        html += `<p class="modal-note">${item.note}</p>`;
+        html += `
+          <a class="btn btn-wa" style="width:100%;" href="${item.orderLink}" target="_blank" rel="noopener">
+            📝 ऑर्डर फॉर्म भरा (Google Form)
+          </a>
+        `;
       }
 
       modalContent.innerHTML = html;
       modalOverlay.classList.add("open");
     }
-
-    function closeModal() {
-      modalContent.innerHTML = "";
-      modalOverlay.classList.remove("open");
-    }
-
-    function handleOverlayClick(e) {
-      if (e.target === modalOverlay) closeModal();
-    }
-  </script>
-</body>
-</html>
