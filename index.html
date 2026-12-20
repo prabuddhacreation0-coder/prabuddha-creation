@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>प्रबुद्ध क्रिएशन | डिजिटल स्टोअर</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0f172a; color: #f8fafc; }
@@ -29,11 +30,12 @@
     .btn-group { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     .hidden { display: none !important; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; padding: 16px; z-index: 50; }
-    .modal-box { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 10px; width: 100%; max-width: 380px; }
+    .modal-box { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 10px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
     .preview-box { max-width: 720px; text-align: center; }
     .preview-box img { max-width: 100%; max-height: 65vh; border-radius: 8px; border: 1px solid #334155; }
     .gallery-nav { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; }
-    input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.9rem; }
+    label { font-size: 0.85rem; color: #fbbf24; font-weight: 600; }
     .pw-wrapper { position: relative; display: flex; align-items: center; }
     .pw-wrapper input { padding-right: 40px; }
     .pw-toggle { position: absolute; right: 10px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; padding: 4px; }
@@ -49,7 +51,10 @@
 <body>
 
 <header>
-  <h1>प्रबुद्ध क्रिएशन</h1>
+  <div style="display:flex; align-items:center; gap:10px;">
+  <img src="logo.jpg" alt="Prabuddha Creation Logo" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #f59e0b; background:#fff;" />
+  <h1 style="margin:0; font-size:1.3rem; color:#f59e0b;">प्रबुद्ध क्रिएशन</h1>
+</div>
   <div id="authControls">
     <button type="button" class="btn btn-outline" id="storeNavBtn">स्टोअर</button>
     <button type="button" class="btn btn-outline" id="ordersTabBtn">माझ्या ऑर्डर्स</button>
@@ -72,20 +77,23 @@
   </section>
 
   <section id="ordersSection" class="hidden">
-    <h2>माझ्या ऑर्डर्स</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>प्रॉडक्ट</th>
-          <th>किंमत</th>
-          <th>स्टेटस</th>
-          <th>डाउनलोड / लिंक</th>
-        </tr>
-      </thead>
-      <tbody id="myOrdersBody">
-        <tr><td colspan="4">ऑर्डर्स लोड होत आहेत...</td></tr>
-      </tbody>
-    </table>
+    <h2>माझ्या ऑर्डर्स (ट्रॅकिंग)</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>प्रॉडक्ट</th>
+            <th>माहिती</th>
+            <th>किंमत</th>
+            <th>स्टेटस</th>
+            <th>डाउनलोड / लिंक</th>
+          </tr>
+        </thead>
+        <tbody id="myOrdersBody">
+          <tr><td colspan="5">ऑर्डर्स लोड होत आहेत...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </div>
 
@@ -106,6 +114,39 @@
       <a href="#" style="color:#60a5fa;" id="forgotPwLink">पासवर्ड विसरलात?</a>
       <a href="#" style="color:#94a3b8;" id="closeAuthLink">बंद करा</a>
     </div>
+  </div>
+</div>
+
+<!-- Custom Song Application Form Modal -->
+<div id="songFormModal" class="modal hidden">
+  <div class="modal-box">
+    <h3 style="margin-top:0; color:#fbbf24;">कस्टम AI मराठी गाणे — ऑर्डर फॉर्म</h3>
+    <form id="songOrderForm">
+      <label>तुमचे पूर्ण नाव *</label>
+      <input type="text" id="sfName" placeholder="उदा. राहुल पाटील" required />
+
+      <label>WhatsApp मोबाईल नंबर *</label>
+      <input type="tel" id="sfPhone" placeholder="उदा. 9876543210" required />
+
+      <label>गाणे कशासाठी हवे आहे? *</label>
+      <select id="sfOccasion" required>
+        <option value="लग्न / साखरपुडा">लग्न / साखरपुडा</option>
+        <option value="वाढदिवस">वाढदिवस</option>
+        <option value="गावाचे / मंडळाचे गाणे">गावाचे / मंडळाचे गाणे</option>
+        <option value="श्रद्धांजली / इतर">श्रद्धांजली / इतर</option>
+      </select>
+
+      <label>गाण्यात कोणती नावे घ्यायची आहेत? *</label>
+      <input type="text" id="sfNamesInSong" placeholder="उदा. अतुल आणि समृद्धी" required />
+
+      <label>गाण्याची कथा / खास माहिती</label>
+      <textarea id="sfDetails" rows="3" placeholder="गाण्याची चाल, मूड (भावनिक/डीजे/रोमँटिक) किंवा इतर माहिती..."></textarea>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="submit" class="btn" style="flex:1;">ऑर्डर सबमिट करा</button>
+        <button type="button" class="btn btn-outline" id="closeSongFormBtn">रद्द करा</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -149,6 +190,7 @@
   let isSignup = false;
   let galleryImages = [];
   let galleryIndex = 0;
+  let selectedSongProduct = null;
 
   const defaultPsdImages = ["psd1.jpg", "psd2.jpg", "psd3.jpg", "psd4.jpg", "psd5.jpg"];
 
@@ -184,13 +226,11 @@
       price: 499,
       oldPrice: 999,
       description: "लग्न, वाढदिवस किंवा कार्यक्रमासाठी तुमच्या नावाने व कथेनुसार तयार केलेले खास मराठी AI गाणे.",
-      paymentUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
-      deliveryUrl: "https://forms.gle/nTP783dL7dhoD9nRA",
       song1: "song1.mp3",
       song2: "song2.mp3",
       song3: "song3.mp3",
       song4: "song4.mp3",
-      btnText: "गाण्यासाठी फॉर्म भरा"
+      btnText: "ऑर्डर नोंदवा"
     },
     {
       id: "default-4",
@@ -205,13 +245,12 @@
     }
   ];
 
-  // Immediately render products so screen is never empty
   renderProducts(fallbackProducts);
 
-  // Bind all button click events cleanly
+  // Navigation & Auth Listeners
   document.getElementById("storeNavBtn").addEventListener("click", () => showTab("store"));
   document.getElementById("ordersTabBtn").addEventListener("click", () => showTab("orders"));
-  document.getElementById("loginBtn").addEventListener("click", openAuthModal);
+  document.getElementById("loginBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("hidden"));
   document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
   document.getElementById("closeAuthLink").addEventListener("click", (e) => { e.preventDefault(); closeAuthModal(); });
   document.getElementById("toggleAuthText").addEventListener("click", (e) => { e.preventDefault(); toggleAuthMode(); });
@@ -219,26 +258,69 @@
   document.getElementById("authSubmitBtn").addEventListener("click", submitEmailAuth);
   document.getElementById("pwToggleBtn").addEventListener("click", togglePw);
 
+  // Song Form Modal Listeners
+  document.getElementById("closeSongFormBtn").addEventListener("click", () => document.getElementById("songFormModal").classList.add("hidden"));
+  document.getElementById("songOrderForm").addEventListener("submit", handleSongFormSubmit);
+
+  // Preview Modal Listeners
   document.getElementById("closePreviewBtn").addEventListener("click", closePreview);
   document.getElementById("previewModal").addEventListener("click", closePreview);
   document.getElementById("previewBox").addEventListener("click", (e) => e.stopPropagation());
   document.getElementById("prevSlideBtn").addEventListener("click", () => changeSlide(-1));
   document.getElementById("nextSlideBtn").addEventListener("click", () => changeSlide(1));
 
+  function openSongForm(product) {
+    selectedSongProduct = product;
+    document.getElementById("songFormModal").classList.remove("hidden");
+  }
+
+  async function handleSongFormSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById("sfName").value.trim();
+    const phone = document.getElementById("sfPhone").value.trim();
+    const occasion = document.getElementById("sfOccasion").value;
+    const namesInSong = document.getElementById("sfNamesInSong").value.trim();
+    const details = document.getElementById("sfDetails").value.trim();
+
+    const p = selectedSongProduct || fallbackProducts[2];
+    const orderData = {
+      userId: currentUser ? currentUser.uid : "guest-" + Date.now(),
+      userEmail: currentUser ? `${currentUser.email} | ${name} (${phone})` : `${name} (${phone})`,
+      productId: p.id || "song",
+      productTitle: p.title,
+      price: Number(p.price || 499),
+      orderDetails: `प्रसंग: ${occasion} | नावे: ${namesInSong}${details ? " | टीप: " + details : ""}`,
+      deliveryUrl: p.deliveryUrl || "",
+      status: "Pending",
+      createdAtText: new Date().toLocaleString("en-IN")
+    };
+
+    // 1. Save in browser immediately (works even offline)
+    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
+    localOrders.unshift(orderData);
+    localStorage.setItem("pc_orders", JSON.stringify(localOrders));
+
+    // 2. Save in Firebase for Admin Panel
+    try {
+      await addDoc(collection(db, "orders"), {
+        ...orderData,
+        createdAt: serverTimestamp()
+      });
+    } catch (err) {
+      console.log("Firebase offline save:", err.message);
+    }
+
+    document.getElementById("songOrderForm").reset();
+    document.getElementById("songFormModal").classList.add("hidden");
+    alert("तुमची कस्टम गाण्याची ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nआता 'माझ्या ऑर्डर्स' मध्ये स्टेटस पहा.");
+    showTab("orders");
+  }
+
   function togglePw() {
     const el = document.getElementById("authPassword");
     const btn = document.getElementById("pwToggleBtn");
-    if (el.type === "password") {
-      el.type = "text";
-      btn.textContent = "🙈";
-    } else {
-      el.type = "password";
-      btn.textContent = "👁️";
-    }
-  }
-
-  function openAuthModal() {
-    document.getElementById("authModal").classList.remove("hidden");
+    if (el.type === "password") { el.type = "text"; btn.textContent = "🙈"; }
+    else { el.type = "password"; btn.textContent = "👁️"; }
   }
 
   function closeAuthModal() {
@@ -257,18 +339,12 @@
     const email = document.getElementById("authEmail").value.trim();
     const errEl = document.getElementById("authError");
     const msgEl = document.getElementById("authMsg");
-    errEl.textContent = "";
-    msgEl.textContent = "";
-    if (!email) {
-      errEl.textContent = "कृपया आधी वर तुमचा ईमेल पत्ता टाका.";
-      return;
-    }
+    errEl.textContent = ""; msgEl.textContent = "";
+    if (!email) { errEl.textContent = "कृपया आधी वर तुमचा ईमेल पत्ता टाका."; return; }
     try {
       await sendPasswordResetEmail(auth, email);
       msgEl.textContent = "पासवर्ड रीसेट लिंक तुमच्या ईमेलवर पाठवली आहे!";
-    } catch (e) {
-      errEl.textContent = e.message;
-    }
+    } catch (e) { errEl.textContent = e.message; }
   }
 
   function showTab(tab) {
@@ -323,14 +399,11 @@
     const pass = document.getElementById("authPassword").value;
     const errEl = document.getElementById("authError");
     const msgEl = document.getElementById("authMsg");
-    errEl.textContent = "";
-    msgEl.textContent = "";
+    errEl.textContent = ""; msgEl.textContent = "";
     try {
       if (isSignup) await createUserWithEmailAndPassword(auth, email, pass);
       else await signInWithEmailAndPassword(auth, email, pass);
-    } catch (e) {
-      errEl.textContent = e.message;
-    }
+    } catch (e) { errEl.textContent = e.message; }
   }
 
   function renderProducts(list) {
@@ -385,21 +458,13 @@
       }
 
       if (p.category === "Custom Song") {
-        const formLink = document.createElement("a");
-        formLink.className = "btn btn-outline";
-        formLink.style.flex = "1";
-        formLink.href = p.paymentUrl || "https://forms.gle/nTP783dL7dhoD9nRA";
-        formLink.target = "_blank";
-        formLink.textContent = "1. Google Form भरा";
-        btnGroup.appendChild(formLink);
-
-        const trackBtn = document.createElement("button");
-        trackBtn.type = "button";
-        trackBtn.className = "btn";
-        trackBtn.style.flex = "1";
-        trackBtn.textContent = "ऑर्डर नोंदवा";
-        trackBtn.addEventListener("click", () => placeOrder(p));
-        btnGroup.appendChild(trackBtn);
+        const songBtn = document.createElement("button");
+        songBtn.type = "button";
+        songBtn.className = "btn";
+        songBtn.style.flex = "1";
+        songBtn.textContent = "ऑर्डर नोंदवा";
+        songBtn.addEventListener("click", () => openSongForm(p));
+        btnGroup.appendChild(songBtn);
       } else if (p.paymentUrl) {
         const link = document.createElement("a");
         link.className = "btn";
@@ -414,7 +479,7 @@
         orderBtn.className = "btn";
         orderBtn.style.flex = "1";
         orderBtn.textContent = p.btnText || "ऑर्डर नोंदवा";
-        orderBtn.addEventListener("click", () => placeOrder(p));
+        orderBtn.addEventListener("click", () => openSongForm(p));
         btnGroup.appendChild(orderBtn);
       }
 
@@ -424,40 +489,6 @@
     });
   }
 
-  // 1. ऑर्डर नोंदवणे (कधीही फेल होणार नाही)
-  async function placeOrder(product) {
-    let buyerInfo = currentUser ? currentUser.email : prompt("तुमचे नाव आणि मोबाईल नंबर टाका (उदा. राहुल 9876543210):");
-    if (!buyerInfo) return;
-
-    const orderData = {
-      userId: currentUser ? currentUser.uid : "guest-" + Date.now(),
-      userEmail: buyerInfo,
-      productId: product.id || "item",
-      productTitle: product.title,
-      price: Number(product.price || 0),
-      deliveryUrl: product.deliveryUrl || "",
-      status: "Pending",
-      createdAt: new Date().toLocaleString("en-IN")
-    };
-
-    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
-    localOrders.unshift(orderData);
-    localStorage.setItem("pc_orders", JSON.stringify(localOrders));
-
-    try {
-      await addDoc(collection(db, "orders"), {
-        ...orderData,
-        createdAt: serverTimestamp()
-      });
-    } catch (e) {
-      console.log("Firebase offline save:", e.message);
-    }
-
-    alert("ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nतुम्हाला आता 'माझ्या ऑर्डर्स' मध्ये ती दिसेल.");
-    showTab("orders");
-  }
-
-  // 2. ग्राहकाच्या सर्व ऑर्डर्स दाखवणे (Local + Firebase दोन्ही)
   async function loadMyOrders() {
     const tbody = document.getElementById("myOrdersBody");
     const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
@@ -467,14 +498,12 @@
       if (currentUser) {
         const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
         const snap = await getDocs(q);
-        snap.forEach((docSnap) => {
-          allOrders.push(docSnap.data());
-        });
+        snap.forEach((docSnap) => allOrders.push(docSnap.data()));
       }
     } catch (e) {}
 
     if (allOrders.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
       return;
     }
 
@@ -484,6 +513,7 @@
       tbody.innerHTML += `
         <tr>
           <td>${o.productTitle}</td>
+          <td style="font-size:0.8rem; color:#cbd5e1;">${o.orderDetails || "-"}</td>
           <td>₹${o.price}</td>
           <td><span class="status ${o.status}">${o.status}</span></td>
           <td>${canDownload ? `<a href="${o.deliveryUrl}" target="_blank" style="color:#22c55e;">डाउनलोड करा</a>` : `<span style="color:#94a3b8;">प्रक्रिया सुरू</span>`}</td>
