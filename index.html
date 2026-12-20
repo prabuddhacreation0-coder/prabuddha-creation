@@ -506,72 +506,77 @@
   async function loadMyOrders() {
     const tbody = document.getElementById("myOrdersBody");
     const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
-    const firebaseOrders = [];
+    const myEmail = (currentUser?.email || "").toLowerCase();
 
+    const renderOrderRows = (ordersList) => {
+      const statusRank = { Completed: 3, Paid: 2, Pending: 1 };
+      const map = new Map();
+
+      ordersList.forEach((o) => {
+        const key = `${(o.userEmail || "").toLowerCase().trim()}-${(o.productTitle || "").trim()}-${(o.orderDetails || "").trim()}`;
+        const existing = map.get(key);
+        if (!existing) {
+          map.set(key, o);
+        } else {
+          const oldScore = (statusRank[existing.status] || 0) + (existing.deliveryUrl ? 2 : 0);
+          const newScore = (statusRank[o.status] || 0) + (o.deliveryUrl ? 2 : 0);
+          if (newScore >= oldScore) map.set(key, o);
+        }
+      });
+
+      const uniqueOrders = Array.from(map.values());
+      if (uniqueOrders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      uniqueOrders.forEach((o) => {
+        const isCompleted = o.status === "Completed" && o.deliveryUrl;
+        const statusMsg =
+          o.status === "Completed"
+            ? "ऑर्डर पूर्ण झाली ✅"
+            : o.status === "Paid"
+            ? "काम सुरू आहे 🎵"
+            : "ऑर्डर मिळाली (प्रतीक्षेत) ⏳";
+
+        const actionHtml = isCompleted
+          ? `<a href="${o.deliveryUrl}" target="_blank" class="btn" style="padding:6px 12px; font-size:0.82rem; background:#22c55e;">डाउनलोड करा ⬇</a>`
+          : `<span style="color:#94a3b8; font-size:0.82rem;">${o.status === "Paid" ? "तयार होत आहे..." : "प्रक्रिया सुरू"}</span>`;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${o.productTitle}</td>
+            <td style="font-size:0.8rem; color:#cbd5e1;">${o.orderDetails || "-"}</td>
+            <td>₹${o.price}</td>
+            <td>
+              <span class="status ${o.status}">${o.status}</span>
+              <div style="font-size:0.75rem; color:#cbd5e1; margin-top:4px;">${statusMsg}</div>
+            </td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+      });
+    };
+
+    // 1. आधी लगेच localStorage मधल्या ऑर्डर्स दाखवा (म्हणजे 'लोड होत आहेत...' वर अडकणार नाही)
+    renderOrderRows(localOrders);
+
+    // 2. Firebase मधून ताज्या (Completed + Link) ऑर्डर्स आणा आणि स्क्रीन अपडेट करा
     try {
       const snap = await getDocs(collection(db, "orders"));
-      const myEmail = (currentUser.email || "").toLowerCase();
+      const firebaseOrders = [];
       snap.forEach((docSnap) => {
         const d = docSnap.data();
         const orderEmail = (d.userEmail || "").toLowerCase();
-        if (d.userId === currentUser.uid || (myEmail && orderEmail.includes(myEmail))) {
+        if (d.userId === currentUser?.uid || (myEmail && orderEmail.includes(myEmail))) {
           firebaseOrders.push(d);
         }
       });
+      renderOrderRows([...firebaseOrders, ...localOrders]);
     } catch (e) {
       console.error("Firebase load error:", e);
     }
-
-    // Priority: Completed > Paid > Pending (आणि deliveryUrl असलेली नेहमी पहिली)
-    const statusRank = { Completed: 3, Paid: 2, Pending: 1 };
-    const map = new Map();
-
-    [...firebaseOrders, ...localOrders].forEach((o) => {
-      const key = `${(o.userEmail || "").toLowerCase().trim()}-${(o.productTitle || "").trim()}-${(o.orderDetails || "").trim()}`;
-      const existing = map.get(key);
-      if (!existing) {
-        map.set(key, o);
-      } else {
-        const oldScore = (statusRank[existing.status] || 0) + (existing.deliveryUrl ? 1 : 0);
-        const newScore = (statusRank[o.status] || 0) + (o.deliveryUrl ? 1 : 0);
-        if (newScore >= oldScore) map.set(key, o);
-      }
-    });
-
-    const uniqueOrders = Array.from(map.values());
-
-    if (uniqueOrders.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = "";
-    uniqueOrders.forEach((o) => {
-      const isCompleted = o.status === "Completed" && o.deliveryUrl;
-      const statusMsg =
-        o.status === "Completed"
-          ? "ऑर्डर पूर्ण झाली ✅"
-          : o.status === "Paid"
-          ? "काम सुरू आहे 🎵"
-          : "ऑर्डर मिळाली (प्रतीक्षेत) ⏳";
-
-      const actionHtml = isCompleted
-        ? `<a href="${o.deliveryUrl}" target="_blank" class="btn" style="padding:6px 12px; font-size:0.82rem; background:#22c55e;">डाउनलोड करा ⬇</a>`
-        : `<span style="color:#94a3b8; font-size:0.82rem;">${o.status === "Paid" ? "तयार होत आहे..." : "प्रक्रिया सुरू"}</span>`;
-
-      tbody.innerHTML += `
-        <tr>
-          <td>${o.productTitle}</td>
-          <td style="font-size:0.8rem; color:#cbd5e1;">${o.orderDetails || "-"}</td>
-          <td>₹${o.price}</td>
-          <td>
-            <span class="status ${o.status}">${o.status}</span>
-            <div style="font-size:0.75rem; color:#cbd5e1; margin-top:4px;">${statusMsg}</div>
-          </td>
-          <td>${actionHtml}</td>
-        </tr>
-      `;
-    });
   }
 
   async function loadBanner() {
