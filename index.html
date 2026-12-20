@@ -9,8 +9,21 @@
     body { margin: 0; background: #0f172a; color: #f8fafc; }
     header { background: #1e293b; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; flex-wrap: wrap; gap: 10px; }
     header h1 { margin: 0; font-size: 1.3rem; color: #f59e0b; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    .btn { background: #f59e0b; color: #0f172a; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    
+    /* Dynamic Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border: 1px solid #f59e0b;
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .hero-banner h2 { margin: 0 0 8px; color: #fbbf24; font-size: 1.5rem; }
+    .hero-banner p { margin: 0 0 14px; color: #e2e8f0; font-size: 1rem; }
+
+    .btn { background: #f59e0b; color: #0f172a; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn:hover { background: #d97706; }
     .btn-outline { background: transparent; color: #f8fafc; border: 1px solid #475569; }
     .btn-outline:hover { background: #334155; }
@@ -47,6 +60,13 @@
 </header>
 
 <div class="container">
+  <!-- Live Banner (Admin वरून एडिट करता येतो) -->
+  <div id="heroBanner" class="hero-banner">
+    <h2 id="bannerTitle">प्रबुद्ध क्रिएशन डिजिटल स्टोअरमध्ये आपले स्वागत आहे!</h2>
+    <p id="bannerText">साखरपुडा निमंत्रण PSD, मराठी सुविचार PDF आणि कस्टम AI गाणी — सर्वात कमी किमतीत.</p>
+    <a id="bannerBtn" href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" class="btn">WhatsApp चॅनल जॉईन करा</a>
+  </div>
+
   <!-- Store Section -->
   <section id="storeSection">
     <h2>उपलब्ध डिजिटल प्रॉडक्ट्स</h2>
@@ -74,10 +94,10 @@
   </section>
 </div>
 
-<!-- Auth Modal -->
+<!-- Auth Modal (Customers) -->
 <div id="authModal" class="modal hidden">
   <div class="modal-box">
-    <h3 id="authTitle" style="margin-top:0;">लॉगिन करा</h3>
+    <h3 id="authTitle" style="margin-top:0;">ग्राहक लॉगिन</h3>
     <input type="email" id="authEmail" placeholder="ईमेल पत्ता" />
     <input type="password" id="authPassword" placeholder="पासवर्ड (किमान 6 अक्षरे)" />
     <button class="btn" style="width:100%; margin-top:8px;" onclick="submitEmailAuth()">सबमिट करा</button>
@@ -92,7 +112,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, getDocs, addDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, getDoc, doc, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDso3XksLeUXw4PzYAsesbVDTlnSe9emiU",
@@ -110,7 +130,6 @@
   let currentUser = null;
   let isSignup = false;
 
-  // UI Helpers
   window.openAuthModal = () => document.getElementById("authModal").classList.remove("hidden");
   window.closeAuthModal = () => {
     document.getElementById("authModal").classList.add("hidden");
@@ -118,7 +137,7 @@
   };
   window.toggleAuthMode = () => {
     isSignup = !isSignup;
-    document.getElementById("authTitle").textContent = isSignup ? "नवीन अकाउंट बनवा" : "लॉगिन करा";
+    document.getElementById("authTitle").textContent = isSignup ? "नवीन अकाउंट बनवा" : "ग्राहक लॉगिन";
     document.getElementById("toggleAuthText").textContent = isSignup ? "आधीच अकाउंट आहे? लॉगिन करा" : "नवीन अकाउंट बनवा (Signup)";
   };
   window.showTab = (tab) => {
@@ -127,7 +146,6 @@
     if (tab === "orders" && currentUser) loadMyOrders();
   };
 
-  // Auth State
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
     document.getElementById("loginBtn").classList.toggle("hidden", !!user);
@@ -160,7 +178,23 @@
 
   window.logout = () => signOut(auth);
 
-  // Load Products from Firestore
+  // 1. Load Banner Settings (कोणीही लॉगिन नसतानाही दिसेल)
+  async function loadBanner() {
+    try {
+      const snap = await getDoc(doc(db, "settings", "banner"));
+      if (snap.exists()) {
+        const b = snap.data();
+        if (b.title) document.getElementById("bannerTitle").textContent = b.title;
+        if (b.text) document.getElementById("bannerText").textContent = b.text;
+        if (b.btnText) document.getElementById("bannerBtn").textContent = b.btnText;
+        if (b.btnLink) document.getElementById("bannerBtn").href = b.btnLink;
+      }
+    } catch (e) {
+      console.log("Banner load skipped:", e.message);
+    }
+  }
+
+  // 2. Load Products (Admin ने लॉगआउट केलं तरी प्रत्येकाला दिसतील)
   async function loadProducts() {
     const grid = document.getElementById("productsGrid");
     try {
@@ -184,18 +218,17 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; margin-top:10px;">
-            ${p.previewUrl ? `<a class="btn btn-outline" style="text-decoration:none; text-align:center;" href="${p.previewUrl}" target="_blank">नमुना पहा</a>` : ""}
+            ${p.previewUrl ? `<a class="btn btn-outline" style="text-align:center;" href="${p.previewUrl}" target="_blank">नमुना पहा</a>` : ""}
             <button class="btn" style="flex:1;" onclick='placeOrder(${JSON.stringify({ id: docSnap.id, title: p.title, price: p.price, deliveryUrl: p.deliveryUrl || "" })})'>ऑर्डर करा</button>
           </div>
         `;
         grid.appendChild(card);
       });
     } catch (e) {
-      grid.innerHTML = `<p style="color:#f87171;">Error loading products: ${e.message}</p>`;
+      grid.innerHTML = `<p style="color:#f87171;">प्रॉडक्ट्स लोड करताना त्रुटी: ${e.message}</p>`;
     }
   }
 
-  // Place Order
   window.placeOrder = async (product) => {
     if (!currentUser) {
       openAuthModal();
@@ -219,7 +252,6 @@
     }
   };
 
-  // Load Customer Orders
   async function loadMyOrders() {
     const tbody = document.getElementById("myOrdersBody");
     tbody.innerHTML = `<tr><td colspan="4">लोड होत आहे...</td></tr>`;
@@ -248,6 +280,7 @@
     }
   }
 
+  loadBanner();
   loadProducts();
 </script>
 </body>
