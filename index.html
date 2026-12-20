@@ -52,7 +52,7 @@
   <h1>प्रबुद्ध क्रिएशन</h1>
   <div id="authControls">
     <button type="button" class="btn btn-outline" id="storeNavBtn">स्टोअर</button>
-    <button type="button" class="btn btn-outline hidden" id="ordersTabBtn">माझ्या ऑर्डर्स</button>
+    <button type="button" class="btn btn-outline" id="ordersTabBtn">माझ्या ऑर्डर्स</button>
     <button type="button" class="btn" id="loginBtn">लॉगिन / साइनअप</button>
     <span id="userEmail" class="hidden" style="margin: 0 8px; font-size: 0.9rem; color: #cbd5e1;"></span>
     <button type="button" class="btn btn-outline hidden" id="logoutBtn">लॉगआउट</button>
@@ -129,6 +129,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { initializeFirestore, collection, getDocs, getDoc, doc, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
   const firebaseConfig = {
     apiKey: "AIzaSyDso3XksLeUXw4PzYAsesbVDTlnSe9emiU",
     authDomain: "prabuddha-creation.firebaseapp.com",
@@ -140,9 +141,9 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
- const db = initializeFirestore(app, {
-  experimentalForceLongPolling: true
-});
+  const db = initializeFirestore(app, {
+    experimentalForceLongPolling: true
+  });
 
   let currentUser = null;
   let isSignup = false;
@@ -174,7 +175,7 @@
       previewUrl: "pdf-preview.jpg",
       paymentUrl: "https://rzp.io/rzp/PbuDKPUM",
       deliveryUrl: "https://drive.google.com/drive/folders/1GIljdpu8kuC_2Avwko-pZuLpKQ3fE6zT?usp=drive_link",
-      btnText: "Razorpay ने खरेदी कराा (₹99)"
+      btnText: "Razorpay ने खरेदी करा (₹99)"
     },
     {
       id: "default-3",
@@ -273,7 +274,7 @@
   function showTab(tab) {
     document.getElementById("storeSection").classList.toggle("hidden", tab !== "store");
     document.getElementById("ordersSection").classList.toggle("hidden", tab !== "orders");
-    if (tab === "orders" && currentUser) loadMyOrders();
+    if (tab === "orders") loadMyOrders();
   }
 
   function openGallery(images, title) {
@@ -310,13 +311,10 @@
     currentUser = user;
     document.getElementById("loginBtn").classList.toggle("hidden", !!user);
     document.getElementById("logoutBtn").classList.toggle("hidden", !user);
-    document.getElementById("ordersTabBtn").classList.toggle("hidden", !user);
     document.getElementById("userEmail").classList.toggle("hidden", !user);
     if (user) {
       document.getElementById("userEmail").textContent = user.email;
       closeAuthModal();
-    } else {
-      showTab("store");
     }
   });
 
@@ -387,7 +385,6 @@
       }
 
       if (p.category === "Custom Song") {
-        // 1. Google Form Button
         const formLink = document.createElement("a");
         formLink.className = "btn btn-outline";
         formLink.style.flex = "1";
@@ -396,12 +393,11 @@
         formLink.textContent = "1. Google Form भरा";
         btnGroup.appendChild(formLink);
 
-        // 2. Order Tracking Button (Customer + Admin donhi kade disel)
         const trackBtn = document.createElement("button");
         trackBtn.type = "button";
         trackBtn.className = "btn";
         trackBtn.style.flex = "1";
-        trackBtn.textContent = "2. ऑर्डर नोंदवा / ट्रॅक करा";
+        trackBtn.textContent = "ऑर्डर नोंदवा";
         trackBtn.addEventListener("click", () => placeOrder(p));
         btnGroup.appendChild(trackBtn);
       } else if (p.paymentUrl) {
@@ -417,7 +413,7 @@
         orderBtn.type = "button";
         orderBtn.className = "btn";
         orderBtn.style.flex = "1";
-        orderBtn.textContent = p.btnText || "ऑर्डर करा";
+        orderBtn.textContent = p.btnText || "ऑर्डर नोंदवा";
         orderBtn.addEventListener("click", () => placeOrder(p));
         btnGroup.appendChild(orderBtn);
       }
@@ -428,76 +424,72 @@
     });
   }
 
- // 1. ऑर्डर नोंदवणे (कधीही फेल होणार नाही)
-async function placeOrder(product) {
-  let buyerInfo = currentUser ? currentUser.email : prompt("तुमचे नाव आणि मोबाईल नंबर टाका (उदा. राहुल 9876543210):");
-  if (!buyerInfo) return;
+  // 1. ऑर्डर नोंदवणे (कधीही फेल होणार नाही)
+  async function placeOrder(product) {
+    let buyerInfo = currentUser ? currentUser.email : prompt("तुमचे नाव आणि मोबाईल नंबर टाका (उदा. राहुल 9876543210):");
+    if (!buyerInfo) return;
 
-  const orderData = {
-    userId: currentUser ? currentUser.uid : "guest-" + Date.now(),
-    userEmail: buyerInfo,
-    productId: product.id || "item",
-    productTitle: product.title,
-    price: Number(product.price || 0),
-    deliveryUrl: product.deliveryUrl || "",
-    status: "Pending",
-    createdAt: new Date().toLocaleString("en-IN")
-  };
+    const orderData = {
+      userId: currentUser ? currentUser.uid : "guest-" + Date.now(),
+      userEmail: buyerInfo,
+      productId: product.id || "item",
+      productTitle: product.title,
+      price: Number(product.price || 0),
+      deliveryUrl: product.deliveryUrl || "",
+      status: "Pending",
+      createdAt: new Date().toLocaleString("en-IN")
+    };
 
-  // आधी ब्राउझरमध्ये लगेच सेव्ह कर (जेणेकरून कस्टमरला लगेच दिसेल)
-  const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
-  localOrders.unshift(orderData);
-  localStorage.setItem("pc_orders", JSON.stringify(localOrders));
+    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
+    localOrders.unshift(orderData);
+    localStorage.setItem("pc_orders", JSON.stringify(localOrders));
 
-  // नंतर Firebase मध्ये सेव्ह करण्याचा प्रयत्न कर
-  try {
-    await addDoc(collection(db, "orders"), {
-      ...orderData,
-      createdAt: serverTimestamp()
-    });
-  } catch (e) {
-    console.log("Firebase offline save:", e.message);
-  }
-
-  alert("ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nतुम्हाला आता 'माझ्या ऑर्डर्स' मध्ये ती दिसेल.");
-  showTab("orders");
-  loadMyOrders();
-}
-
-// 2. ग्राहकाच्या सर्व ऑर्डर्स दाखवणे (Local + Firebase दोन्ही)
-async function loadMyOrders() {
-  const tbody = document.getElementById("myOrdersBody");
-  const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
-  let allOrders = [...localOrders];
-
-  try {
-    if (currentUser) {
-      const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
-      const snap = await getDocs(q);
-      snap.forEach((docSnap) => {
-        allOrders.push(docSnap.data());
+    try {
+      await addDoc(collection(db, "orders"), {
+        ...orderData,
+        createdAt: serverTimestamp()
       });
+    } catch (e) {
+      console.log("Firebase offline save:", e.message);
     }
-  } catch (e) {}
 
-  if (allOrders.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
-    return;
+    alert("ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nतुम्हाला आता 'माझ्या ऑर्डर्स' मध्ये ती दिसेल.");
+    showTab("orders");
   }
 
-  tbody.innerHTML = "";
-  allOrders.forEach((o) => {
-    const canDownload = o.status === "Completed" && o.deliveryUrl;
-    tbody.innerHTML += `
-      <tr>
-        <td>${o.productTitle}</td>
-        <td>₹${o.price}</td>
-        <td><span class="status ${o.status}">${o.status}</span></td>
-        <td>${canDownload ? `<a href="${o.deliveryUrl}" target="_blank" style="color:#22c55e;">डाउनलोड करा</a>` : `<span style="color:#94a3b8;">प्रक्रिया सुरू</span>`}</td>
-      </tr>
-    `;
-  });
-}
+  // 2. ग्राहकाच्या सर्व ऑर्डर्स दाखवणे (Local + Firebase दोन्ही)
+  async function loadMyOrders() {
+    const tbody = document.getElementById("myOrdersBody");
+    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
+    let allOrders = [...localOrders];
+
+    try {
+      if (currentUser) {
+        const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
+        const snap = await getDocs(q);
+        snap.forEach((docSnap) => {
+          allOrders.push(docSnap.data());
+        });
+      }
+    } catch (e) {}
+
+    if (allOrders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = "";
+    allOrders.forEach((o) => {
+      const canDownload = o.status === "Completed" && o.deliveryUrl;
+      tbody.innerHTML += `
+        <tr>
+          <td>${o.productTitle}</td>
+          <td>₹${o.price}</td>
+          <td><span class="status ${o.status}">${o.status}</span></td>
+          <td>${canDownload ? `<a href="${o.deliveryUrl}" target="_blank" style="color:#22c55e;">डाउनलोड करा</a>` : `<span style="color:#94a3b8;">प्रक्रिया सुरू</span>`}</td>
+        </tr>
+      `;
+    });
   }
 
   async function loadBanner() {
@@ -522,34 +514,6 @@ async function loadMyOrders() {
         renderProducts(list);
       }
     } catch (e) {}
-  }
-
-  async function loadMyOrders() {
-    const tbody = document.getElementById("myOrdersBody");
-    tbody.innerHTML = '<tr><td colspan="4">लोड होत आहे...</td></tr>';
-    try {
-      const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
-      const snap = await getDocs(q);
-      if (snap.empty) {
-        tbody.innerHTML = '<tr><td colspan="4">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = "";
-      snap.forEach((docSnap) => {
-        const o = docSnap.data();
-        const canDownload = o.status === "Completed" && o.deliveryUrl;
-        tbody.innerHTML += `
-          <tr>
-            <td>${o.productTitle}</td>
-            <td>₹${o.price}</td>
-            <td><span class="status ${o.status}">${o.status}</span></td>
-            <td>${canDownload ? `<a href="${o.deliveryUrl}" target="_blank" style="color:#22c55e;">डाउनलोड करा</a>` : `<span style="color:#94a3b8;">पेमेंट/मंजुरी बाकी</span>`}</td>
-          </tr>
-        `;
-      });
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="4" style="color:#f87171;">${e.message}</td></tr>`;
-    }
   }
 
   loadBanner();
