@@ -23,7 +23,7 @@
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
     .hidden { display: none !important; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.88rem; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.88rem; vertical-align: top; }
     th { color: #fbbf24; }
   </style>
 </head>
@@ -90,7 +90,7 @@
           <thead>
             <tr>
               <th>ग्राहक माहिती</th>
-              <th>प्रॉडक्ट / तपशील</th>
+              <th>प्रॉडक्ट / तपशील व गाण्याची लिंक</th>
               <th>किंमत</th>
               <th>स्टेटस बदला</th>
             </tr>
@@ -333,7 +333,20 @@
     } catch (e) {}
 
     const seen = new Set();
-    const uniqueOrders.forEach((o) => {
+    const uniqueOrders = allOrders.filter((o) => {
+      const key = `${o.userEmail}-${o.productTitle}-${o.orderDetails || ""}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    if (uniqueOrders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4">अजून कोणतीही ऑर्डर नाही.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = "";
+    uniqueOrders.forEach((o) => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${o.userEmail || "-"}</td>
