@@ -54,7 +54,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #1e293b; border-radius: 8px; overflow: hidden; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9rem; }
     th { background: #0f172a; color: #fbbf24; }
-    .status { padding: 3px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; }
+    .status { padding: 3px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
     .Pending { background: #78350f; color: #fde68a; }
     .Paid { background: #1e3a8a; color: #bfdbfe; }
     .Completed { background: #14532d; color: #bbf7d0; }
@@ -136,7 +136,7 @@
               <th>प्रॉडक्ट</th>
               <th>माहिती</th>
               <th>किंमत</th>
-              <th>स्टेटस</th>
+              <th>स्टेटस / प्रक्रिया</th>
               <th>डाउनलोड / लिंक</th>
             </tr>
           </thead>
@@ -510,24 +510,35 @@
 
     try {
       const snap = await getDocs(collection(db, "orders"));
+      const myEmail = (currentUser.email || "").toLowerCase();
       snap.forEach((docSnap) => {
         const d = docSnap.data();
-        if (d.userId === currentUser.uid || (d.userEmail && d.userEmail.includes(currentUser.email))) {
+        const orderEmail = (d.userEmail || "").toLowerCase();
+        if (d.userId === currentUser.uid || (myEmail && orderEmail.includes(myEmail))) {
           firebaseOrders.push(d);
         }
       });
     } catch (e) {
-      console.log("Firebase load error:", e.message);
+      console.error("Firebase load error:", e);
     }
 
-    const combined = [...firebaseOrders, ...localOrders];
-    const seen = new Set();
-    const uniqueOrders = combined.filter((o) => {
-      const key = `${o.userEmail || ""}-${o.productTitle}-${o.orderDetails || ""}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
+    // Priority: Completed > Paid > Pending (आणि deliveryUrl असलेली नेहमी पहिली)
+    const statusRank = { Completed: 3, Paid: 2, Pending: 1 };
+    const map = new Map();
+
+    [...firebaseOrders, ...localOrders].forEach((o) => {
+      const key = `${(o.userEmail || "").toLowerCase().trim()}-${(o.productTitle || "").trim()}-${(o.orderDetails || "").trim()}`;
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, o);
+      } else {
+        const oldScore = (statusRank[existing.status] || 0) + (existing.deliveryUrl ? 1 : 0);
+        const newScore = (statusRank[o.status] || 0) + (o.deliveryUrl ? 1 : 0);
+        if (newScore >= oldScore) map.set(key, o);
+      }
     });
+
+    const uniqueOrders = Array.from(map.values());
 
     if (uniqueOrders.length === 0) {
       tbody.innerHTML = '<tr><td colspan="5">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
@@ -536,14 +547,28 @@
 
     tbody.innerHTML = "";
     uniqueOrders.forEach((o) => {
-      const canDownload = o.status === "Completed" && o.deliveryUrl;
+      const isCompleted = o.status === "Completed" && o.deliveryUrl;
+      const statusMsg =
+        o.status === "Completed"
+          ? "ऑर्डर पूर्ण झाली ✅"
+          : o.status === "Paid"
+          ? "काम सुरू आहे 🎵"
+          : "ऑर्डर मिळाली (प्रतीक्षेत) ⏳";
+
+      const actionHtml = isCompleted
+        ? `<a href="${o.deliveryUrl}" target="_blank" class="btn" style="padding:6px 12px; font-size:0.82rem; background:#22c55e;">डाउनलोड करा ⬇</a>`
+        : `<span style="color:#94a3b8; font-size:0.82rem;">${o.status === "Paid" ? "तयार होत आहे..." : "प्रक्रिया सुरू"}</span>`;
+
       tbody.innerHTML += `
         <tr>
           <td>${o.productTitle}</td>
           <td style="font-size:0.8rem; color:#cbd5e1;">${o.orderDetails || "-"}</td>
           <td>₹${o.price}</td>
-          <td><span class="status ${o.status}">${o.status}</span></td>
-          <td>${canDownload ? `<a href="${o.deliveryUrl}" target="_blank" class="btn" style="padding:5px 10px; font-size:0.8rem; background:#22c55e;">डाउनलोड करा</a>` : `<span style="color:#94a3b8;">प्रक्रिया सुरू</span>`}</td>
+          <td>
+            <span class="status ${o.status}">${o.status}</span>
+            <div style="font-size:0.75rem; color:#cbd5e1; margin-top:4px;">${statusMsg}</div>
+          </td>
+          <td>${actionHtml}</td>
         </tr>
       `;
     });
