@@ -274,7 +274,7 @@
     document.getElementById("songFormModal").classList.remove("hidden");
   }
 
-  async function handleSongFormSubmit(e) {
+  async function function handleSongFormSubmit(e) {
     e.preventDefault();
     const name = document.getElementById("sfName").value.trim();
     const phone = document.getElementById("sfPhone").value.trim();
@@ -295,21 +295,18 @@
       createdAtText: new Date().toLocaleString("en-IN")
     };
 
-    // 1. Save in browser immediately (works even offline)
+    // 1. आधी ब्राउझरमध्ये लगेच सेव्ह करा
     const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
     localOrders.unshift(orderData);
     localStorage.setItem("pc_orders", JSON.stringify(localOrders));
 
-    // 2. Save in Firebase for Admin Panel
-    try {
-      await addDoc(collection(db, "orders"), {
-        ...orderData,
-        createdAt: serverTimestamp()
-      });
-    } catch (err) {
-      console.log("Firebase offline save:", err.message);
-    }
+    // 2. Firebase ला बॅकग्राउंडमध्ये सेव्ह करा (await नाही — त्यामुळे फॉर्म अडकणार नाही)
+    addDoc(collection(db, "orders"), {
+      ...orderData,
+      createdAt: serverTimestamp()
+    }).catch((err) => console.log("Firebase background save error:", err.message));
 
+    // 3. लगेच फॉर्म बंद करून ऑर्डर दाखवा
     document.getElementById("songOrderForm").reset();
     document.getElementById("songFormModal").classList.add("hidden");
     alert("तुमची कस्टम गाण्याची ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nआता 'माझ्या ऑर्डर्स' मध्ये स्टेटस पहा.");
