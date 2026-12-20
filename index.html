@@ -386,40 +386,45 @@
       }
 
       if (p.category === "Custom Song") {
-  // 1. Google Form Button
-  const formLink = document.createElement("a");
-  formLink.className = "btn btn-outline";
-  formLink.style.flex = "1";
-  formLink.href = p.paymentUrl || "https://forms.gle/nTP783dL7dhoD9nRA";
-  formLink.target = "_blank";
-  formLink.textContent = "1. Google Form भरा";
-  btnGroup.appendChild(formLink);
+        // 1. Google Form Button
+        const formLink = document.createElement("a");
+        formLink.className = "btn btn-outline";
+        formLink.style.flex = "1";
+        formLink.href = p.paymentUrl || "https://forms.gle/nTP783dL7dhoD9nRA";
+        formLink.target = "_blank";
+        formLink.textContent = "1. Google Form भरा";
+        btnGroup.appendChild(formLink);
 
-  // 2. Order Tracking Button (Customer + Admin donhi kade disel)
-  const trackBtn = document.createElement("button");
-  trackBtn.type = "button";
-  trackBtn.className = "btn";
-  trackBtn.style.flex = "1";
-  trackBtn.textContent = "2. ऑर्डर नोंदवा / ट्रॅक करा";
-  trackBtn.addEventListener("click", () => placeOrder(p));
-  btnGroup.appendChild(trackBtn);
-} else if (p.paymentUrl) {
-  const link = document.createElement("a");
-  link.className = "btn";
-  link.style.flex = "1";
-  link.href = p.paymentUrl;
-  link.target = "_blank";
-  link.textContent = p.btnText || "खरेदी करा";
-  btnGroup.appendChild(link);
-} else {
-  const orderBtn = document.createElement("button");
-  orderBtn.type = "button";
-  orderBtn.className = "btn";
-  orderBtn.style.flex = "1";
-  orderBtn.textContent = p.btnText || "ऑर्डर करा";
-  orderBtn.addEventListener("click", () => placeOrder(p));
-  btnGroup.appendChild(orderBtn);
-});
+        // 2. Order Tracking Button (Customer + Admin donhi kade disel)
+        const trackBtn = document.createElement("button");
+        trackBtn.type = "button";
+        trackBtn.className = "btn";
+        trackBtn.style.flex = "1";
+        trackBtn.textContent = "2. ऑर्डर नोंदवा / ट्रॅक करा";
+        trackBtn.addEventListener("click", () => placeOrder(p));
+        btnGroup.appendChild(trackBtn);
+      } else if (p.paymentUrl) {
+        const link = document.createElement("a");
+        link.className = "btn";
+        link.style.flex = "1";
+        link.href = p.paymentUrl;
+        link.target = "_blank";
+        link.textContent = p.btnText || "खरेदी करा";
+        btnGroup.appendChild(link);
+      } else {
+        const orderBtn = document.createElement("button");
+        orderBtn.type = "button";
+        orderBtn.className = "btn";
+        orderBtn.style.flex = "1";
+        orderBtn.textContent = p.btnText || "ऑर्डर करा";
+        orderBtn.addEventListener("click", () => placeOrder(p));
+        btnGroup.appendChild(orderBtn);
+      }
+
+      card.appendChild(top);
+      card.appendChild(btnGroup);
+      grid.appendChild(card);
+    });
   }
 
   async function placeOrder(product) {
