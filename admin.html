@@ -26,24 +26,34 @@
 <header>
   <h1>प्रबुद्ध क्रिएशन — Admin Panel</h1>
   <div>
-    <span id="adminEmail" style="font-size:0.85rem; color:#cbd5e1; margin-right:10px;"></span>
-    <button id="logoutBtn" class="btn hidden" onclick="logout()">लॉगआउट</button>
+    <button id="logoutBtn" class="btn hidden" onclick="adminLogout()">लॉगआउट</button>
   </div>
 </header>
 
 <div class="container">
-  <!-- Admin Login -->
+  <!-- Simple PIN Login (No Firebase auth error!) -->
   <div id="loginCard" class="card" style="max-width:400px; margin:60px auto;">
     <h2 style="margin-top:0;">Admin लॉगिन</h2>
-    <input type="email" id="loginEmail" placeholder="तुमचा Admin ईमेल" />
-   <input type="text" id="loginPass" placeholder="पासवर्ड" />
-    <button class="btn" style="width:100%; margin-top:14px;" onclick="adminLogin()">लॉगिन करा</button>
+    <input type="password" id="adminPin" placeholder="Admin PIN टाका" />
+    <button class="btn" style="width:100%; margin-top:14px;" onclick="checkPin()">लॉगिन करा</button>
     <p id="loginErr" style="color:#f87171; font-size:0.85rem;"></p>
   </div>
 
   <!-- Admin Dashboard -->
   <div id="dashboard" class="hidden">
-    <!-- Add Product -->
+    <!-- 1. Banner / Offer Editor -->
+    <div class="card">
+      <h2 style="margin-top:0;">स्टोअर बँनर / ऑफर एडिट करा</h2>
+      <div class="grid-2">
+        <input id="bTitle" placeholder="मुख्य हेडिंग (उदा. दिवाळी धमाका ऑफर!)" />
+        <input id="bText" placeholder="ऑफर माहिती (उदा. सर्व PSD पॅक्सवर 50% सूट)" />
+        <input id="bBtnText" placeholder="बटनाचे नाव (उदा. WhatsApp चॅनल जॉईन करा)" />
+        <input id="bBtnLink" placeholder="बटनाची लिंक (https://...)" />
+      </div>
+      <button class="btn" style="margin-top:12px;" onclick="saveBanner()">बँनर अपडेट करा</button>
+    </div>
+
+    <!-- 2. Add Product -->
     <div class="card">
       <h2 style="margin-top:0;">नवीन प्रॉडक्ट अ‍ॅड करा</h2>
       <div class="grid-2">
@@ -58,7 +68,7 @@
       <button class="btn" style="margin-top:12px;" onclick="addProduct()">प्रॉडक्ट सेव्ह करा</button>
     </div>
 
-    <!-- Orders Management -->
+    <!-- 3. Orders Management -->
     <div class="card">
       <h2 style="margin-top:0;">ग्राहकांच्या ऑर्डर्स</h2>
       <div style="overflow-x:auto;">
@@ -76,7 +86,7 @@
       </div>
     </div>
 
-    <!-- Products List -->
+    <!-- 4. Products List -->
     <div class="card">
       <h2 style="margin-top:0;">सध्याचे प्रॉडक्ट्स</h2>
       <div style="overflow-x:auto;">
@@ -98,8 +108,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, getDoc, setDoc, addDoc, deleteDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDso3XksLeUXw4PzYAsesbVDTlnSe9emiU",
@@ -111,31 +120,66 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
   const db = getFirestore(app);
 
-  onAuthStateChanged(auth, (user) => {
-    document.getElementById("loginCard").classList.toggle("hidden", !!user);
-    document.getElementById("dashboard").classList.toggle("hidden", !user);
-    document.getElementById("logoutBtn").classList.toggle("hidden", !user);
-    document.getElementById("adminEmail").textContent = user ? user.email : "";
-    if (user) {
-      loadProducts();
-      loadOrders();
-    }
-  });
+  // तुमचा Admin PIN (हा तुम्हाला हवा तेव्हा बदलू शकता)
+  const ADMIN_PIN = "Prabuddha@2026";
 
-  window.adminLogin = async () => {
-    const email = document.getElementById("loginEmail").value.trim();
-    const pass = document.getElementById("loginPass").value;
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (e) {
-      document.getElementById("loginErr").textContent = e.message;
+  window.checkPin = () => {
+    const entered = document.getElementById("adminPin").value.trim();
+    if (entered === ADMIN_PIN) {
+      sessionStorage.setItem("pc_admin", "true");
+      showDashboard();
+    } else {
+      document.getElementById("loginErr").textContent = "चुकीचा PIN! कृपया पुन्हा प्रयत्न करा.";
     }
   };
-  window.logout = () => signOut(auth);
 
+  window.adminLogout = () => {
+    sessionStorage.removeItem("pc_admin");
+    document.getElementById("loginCard").classList.remove("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("logoutBtn").classList.add("hidden");
+    document.getElementById("adminPin").value = "";
+  };
+
+  function showDashboard() {
+    document.getElementById("loginCard").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
+    loadBannerForm();
+    loadProducts();
+    loadOrders();
+  }
+
+  if (sessionStorage.getItem("pc_admin") === "true") {
+    showDashboard();
+  }
+
+  // Banner Functions
+  async function loadBannerForm() {
+    const snap = await getDoc(doc(db, "settings", "banner"));
+    if (snap.exists()) {
+      const b = snap.data();
+      document.getElementById("bTitle").value = b.title || "";
+      document.getElementById("bText").value = b.text || "";
+      document.getElementById("bBtnText").value = b.btnText || "";
+      document.getElementById("bBtnLink").value = b.btnLink || "";
+    }
+  }
+
+  window.saveBanner = async () => {
+    await setDoc(doc(db, "settings", "banner"), {
+      title: document.getElementById("bTitle").value.trim(),
+      text: document.getElementById("bText").value.trim(),
+      btnText: document.getElementById("bBtnText").value.trim(),
+      btnLink: document.getElementById("bBtnLink").value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    alert("बँनर यशस्वीरित्या अपडेट झाला! आता index.html रिफ्रेश करून पहा.");
+  };
+
+  // Product Functions
   window.addProduct = async () => {
     const title = document.getElementById("pTitle").value.trim();
     const price = document.getElementById("pPrice").value;
@@ -183,6 +227,7 @@
     loadProducts();
   };
 
+  // Order Functions
   async function loadOrders() {
     const tbody = document.getElementById("ordersBody");
     const snap = await getDocs(collection(db, "orders"));
