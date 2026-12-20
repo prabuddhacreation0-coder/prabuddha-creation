@@ -62,7 +62,6 @@
 </head>
 <body>
 
-<!-- 1. LOGIN / SIGNUP GATE (लोगो + 3 प्रोफेशनल पोस्टर्स) -->
 <div id="loginGate" class="login-gate">
   <div class="gate-card">
     <img src="logo.jpg" alt="Prabuddha Creation" class="gate-logo" onerror="this.style.display='none'" />
@@ -100,7 +99,6 @@
   </div>
 </div>
 
-<!-- 2. MAIN STORE (लॉगिन केल्यावरच दिसेल) -->
 <div id="mainApp" class="hidden">
   <header>
     <div class="brand">
@@ -128,7 +126,7 @@
     </section>
 
     <section id="ordersSection" class="hidden">
-      <h2>माझ्या ऑर्डर्स (ट्रॅकिंग)</h2>
+      <h2>माझ्या ऑर्डर्स (Live ट्रॅकिंग <span style="font-size:0.85rem; color:#22c55e;">● Live</span>)</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -149,7 +147,6 @@
   </div>
 </div>
 
-<!-- Custom Song Application Form Modal -->
 <div id="songFormModal" class="modal hidden">
   <div class="modal-box">
     <h3 style="margin-top:0; color:#fbbf24;">कस्टम AI मराठी गाणे — ऑर्डर फॉर्म</h3>
@@ -177,7 +174,6 @@
   </div>
 </div>
 
-<!-- Preview Modal -->
 <div id="previewModal" class="modal hidden">
   <div class="modal-box preview-box" id="previewBox">
     <h3 id="previewTitle" style="margin-top:0; color:#fbbf24;">नमुना Preview</h3>
@@ -196,7 +192,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { initializeFirestore, collection, getDocs, getDoc, doc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, getDoc, doc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDso3XksLeUXw4PzYAsesbVDTlnSe9emiU",
@@ -209,23 +205,20 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+  const db = getFirestore(app);
 
   let currentUser = null;
   let isSignup = false;
   let galleryImages = [];
   let galleryIndex = 0;
   let selectedSongProduct = null;
+  let myOrdersUnsub = null;
 
   const defaultPsdImages = ["psd1.jpg", "psd2.jpg", "psd3.jpg", "psd4.jpg", "psd5.jpg"];
 
   const fallbackProducts = [
     {
-      id: "default-1",
-      title: "10 साखरपुडा निमंत्रण PSD पॅक",
-      category: "PSD Pack",
-      price: 500,
-      oldPrice: 1499,
+      id: "default-1", title: "10 साखरपुडा निमंत्रण PSD पॅक", category: "PSD Pack", price: 500, oldPrice: 1499,
       description: "Photoshop मध्ये सहज एडिट करता येणाऱ्या 10 प्रीमियम मराठी साखरपुडा निमंत्रण पत्रिका (Layered PSD).",
       previewImages: defaultPsdImages,
       paymentUrl: "https://rzp.io/rzp/sXGU6Rw",
@@ -233,11 +226,7 @@
       btnText: "Razorpay ने खरेदी करा (₹500)"
     },
     {
-      id: "default-2",
-      title: "100+ मराठी सुविचार PDF पॅक",
-      category: "PDF Pack",
-      price: 99,
-      oldPrice: 299,
+      id: "default-2", title: "100+ मराठी सुविचार PDF पॅक", category: "PDF Pack", price: 99, oldPrice: 299,
       description: "आई-वडील, कुटुंब आणि प्रेरणादायी 110 निवडक मराठी सुविचारांचे आकर्षक PDF संकलन.",
       previewUrl: "pdf-preview.jpg",
       paymentUrl: "https://rzp.io/rzp/PbuDKPUM",
@@ -245,27 +234,15 @@
       btnText: "Razorpay ने खरेदी करा (₹99)"
     },
     {
-      id: "default-3",
-      title: "कस्टम AI मराठी गाणे",
-      category: "Custom Song",
-      price: 499,
-      oldPrice: 999,
+      id: "default-3", title: "कस्टम AI मराठी गाणे", category: "Custom Song", price: 499, oldPrice: 999,
       description: "लग्न, वाढदिवस किंवा कार्यक्रमासाठी तुमच्या नावाने व कथेनुसार तयार केलेले खास मराठी AI गाणे.",
-      song1: "song1.mp3",
-      song2: "song2.mp3",
-      song3: "song3.mp3",
-      song4: "song4.mp3",
+      song1: "song1.mp3", song2: "song2.mp3", song3: "song3.mp3", song4: "song4.mp3",
       btnText: "ऑर्डर नोंदवा"
     },
     {
-      id: "default-4",
-      title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक",
-      category: "Coming Soon",
-      price: 0,
-      oldPrice: null,
+      id: "default-4", title: "लग्न आणि वाढदिवस निमंत्रण PSD पॅक", category: "Coming Soon", price: 0, oldPrice: null,
       description: "लवकरच येत आहे! अपडेट्स आणि खास लॉन्च ऑफरसाठी WhatsApp चॅनल जॉईन करा.",
-      paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R",
-      deliveryUrl: "",
+      paymentUrl: "https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R", deliveryUrl: "",
       btnText: "WhatsApp वर अपडेट मिळवा"
     }
   ];
@@ -297,7 +274,9 @@
       renderProducts(fallbackProducts);
       loadBanner();
       loadProducts();
+      listenMyOrdersLive();
     } else {
+      if (myOrdersUnsub) myOrdersUnsub();
       gate.classList.remove("hidden");
       mainApp.classList.add("hidden");
       showTab("store");
@@ -307,8 +286,8 @@
   function togglePw() {
     const el = document.getElementById("authPassword");
     const btn = document.getElementById("pwToggleBtn");
-    if (el.type === "password") { el.type = "text"; btn.textContent = "🙈"; }
-    else { el.type = "password"; btn.textContent = "👁️"; }
+    el.type = el.type === "password" ? "text" : "password";
+    btn.textContent = el.type === "password" ? "👁️" : "🙈";
   }
 
   function toggleAuthMode() {
@@ -345,7 +324,6 @@
   function showTab(tab) {
     document.getElementById("storeSection").classList.toggle("hidden", tab !== "store");
     document.getElementById("ordersSection").classList.toggle("hidden", tab !== "orders");
-    if (tab === "orders" && currentUser) loadMyOrders();
   }
 
   function openSongForm(product) {
@@ -353,7 +331,7 @@
     document.getElementById("songFormModal").classList.remove("hidden");
   }
 
-  function handleSongFormSubmit(e) {
+  async function handleSongFormSubmit(e) {
     e.preventDefault();
     const name = document.getElementById("sfName").value.trim();
     const phone = document.getElementById("sfPhone").value.trim();
@@ -371,23 +349,18 @@
       orderDetails: `प्रसंग: ${occasion} | नावे: ${namesInSong}${details ? " | टीप: " + details : ""}`,
       deliveryUrl: p.deliveryUrl || "",
       status: "Pending",
-      createdAtText: new Date().toLocaleString("en-IN")
+      createdAt: serverTimestamp()
     };
 
-    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
-    const exists = localOrders.some(o => o.userEmail === orderData.userEmail && o.orderDetails === orderData.orderDetails && o.productTitle === orderData.productTitle);
-    if (!exists) {
-      localOrders.unshift(orderData);
-      localStorage.setItem("pc_orders", JSON.stringify(localOrders));
+    try {
+      await addDoc(collection(db, "orders"), orderData);
+      document.getElementById("songOrderForm").reset();
+      document.getElementById("songFormModal").classList.add("hidden");
+      alert("तुमची ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!");
+      showTab("orders");
+    } catch (err) {
+      alert("ऑर्डर सबमिट करताना त्रुटी: " + err.message);
     }
-
-    addDoc(collection(db, "orders"), { ...orderData, createdAt: serverTimestamp() })
-      .catch((err) => console.log("Firebase save error:", err.message));
-
-    document.getElementById("songOrderForm").reset();
-    document.getElementById("songFormModal").classList.add("hidden");
-    alert("तुमची कस्टम गाण्याची ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!\nआता 'माझ्या ऑर्डर्स' मध्ये स्टेटस पहा.");
-    showTab("orders");
   }
 
   function openGallery(images, title) {
@@ -503,35 +476,30 @@
     });
   }
 
-  async function loadMyOrders() {
+  function listenMyOrdersLive() {
     const tbody = document.getElementById("myOrdersBody");
-    const localOrders = JSON.parse(localStorage.getItem("pc_orders") || "[]");
+    if (myOrdersUnsub) myOrdersUnsub();
     const myEmail = (currentUser?.email || "").toLowerCase();
 
-    const renderOrderRows = (ordersList) => {
-      const statusRank = { Completed: 3, Paid: 2, Pending: 1 };
-      const map = new Map();
-
-      ordersList.forEach((o) => {
-        const key = `${(o.userEmail || "").toLowerCase().trim()}-${(o.productTitle || "").trim()}-${(o.orderDetails || "").trim()}`;
-        const existing = map.get(key);
-        if (!existing) {
-          map.set(key, o);
-        } else {
-          const oldScore = (statusRank[existing.status] || 0) + (existing.deliveryUrl ? 2 : 0);
-          const newScore = (statusRank[o.status] || 0) + (o.deliveryUrl ? 2 : 0);
-          if (newScore >= oldScore) map.set(key, o);
+    myOrdersUnsub = onSnapshot(collection(db, "orders"), (snap) => {
+      const list = [];
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const orderEmail = (d.userEmail || "").toLowerCase();
+        if (d.userId === currentUser?.uid || (myEmail && orderEmail.includes(myEmail))) {
+          list.push(d);
         }
       });
 
-      const uniqueOrders = Array.from(map.values());
-      if (uniqueOrders.length === 0) {
+      list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      if (list.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5">तुम्ही अजून कोणतीही ऑर्डर केलेली नाही.</td></tr>';
         return;
       }
 
       tbody.innerHTML = "";
-      uniqueOrders.forEach((o) => {
+      list.forEach((o) => {
         const isCompleted = o.status === "Completed" && o.deliveryUrl;
         const statusMsg =
           o.status === "Completed"
@@ -557,26 +525,9 @@
           </tr>
         `;
       });
-    };
-
-    // 1. आधी लगेच localStorage मधल्या ऑर्डर्स दाखवा (म्हणजे 'लोड होत आहेत...' वर अडकणार नाही)
-    renderOrderRows(localOrders);
-
-    // 2. Firebase मधून ताज्या (Completed + Link) ऑर्डर्स आणा आणि स्क्रीन अपडेट करा
-    try {
-      const snap = await getDocs(collection(db, "orders"));
-      const firebaseOrders = [];
-      snap.forEach((docSnap) => {
-        const d = docSnap.data();
-        const orderEmail = (d.userEmail || "").toLowerCase();
-        if (d.userId === currentUser?.uid || (myEmail && orderEmail.includes(myEmail))) {
-          firebaseOrders.push(d);
-        }
-      });
-      renderOrderRows([...firebaseOrders, ...localOrders]);
-    } catch (e) {
-      console.error("Firebase load error:", e);
-    }
+    }, (err) => {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:#f87171;">${err.message}</td></tr>`;
+    });
   }
 
   async function loadBanner() {
