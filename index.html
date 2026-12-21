@@ -12,6 +12,8 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#f59e0b" />
   <title>प्रबुद्ध क्रिएशन | डिजिटल स्टोअर</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <style>
@@ -210,6 +212,14 @@
   function closePreview() {
     document.getElementById("previewModal").classList.add("hidden");
     document.getElementById("previewImg").src = "";
+  }
+</script>
+
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
   }
 </script>
 
