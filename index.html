@@ -16,6 +16,7 @@
   <title>प्रबुद्ध क्रिएशन | डिजिटल स्टोअर</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <style>
+    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.5; }
     header { background: #1e293b; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 20; }
@@ -35,6 +36,14 @@
     }
     .hero-banner h2 { margin: 0 0 8px; color: #fbbf24; font-size: 1.55rem; }
     .hero-banner p { margin: 0 0 16px; color: #e2e8f0; font-size: 1rem; }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
 
     .btn {
       background: #f59e0b; color: #0f172a; border: none; padding: 10px 16px;
@@ -117,12 +126,22 @@
 <div class="container">
   <div class="hero-banner">
     <h2>प्रबुद्ध क्रिएशन डिजिटल स्टोअरमध्ये आपले स्वागत आहे!</h2>
-    <p>साखरपुडा निमंत्रण PSD, मराठी सुविचार PDF आणि कस्टम AI गाणी — सर्वात कमी किमतीत, झटपट सेवा.</p>
+    <p>साखरपुडा निमंत्रण PSD, मराठी सुविचार PDF, कस्टम AI गाणी, बॅनर्स आणि ट्रेंडिंग साड्या व ड्रेसेस — एकाच ठिकाणी, योग्य किमतीत!</p>
+
+    <!-- Quick Jump Buttons -->
+    <div class="quick-nav">
+      <a href="#digital-products" class="btn btn-outline">💻 PSD, PDF व गाणी</a>
+      <a href="#women-offers" class="btn btn-outline">🌸 सण व वाढदिवस ऑफर</a>
+      <a href="sarees.html" class="btn btn-outline" style="border-color: #f472b6; color: #f472b6;">🥻 साड्या (Sarees)</a>
+      <a href="dresses.html" class="btn btn-outline" style="border-color: #38bdf8; color: #38bdf8;">👗 ड्रेसेस (Dresses)</a>
+      <a href="#custom-design" class="btn btn-outline">🎨 कस्टम डिझाईन</a>
+    </div>
+
     <a href="https://whatsapp.com/channel/0029VbA4a7Q4inozKA224F1R" target="_blank" class="btn">नवीन ऑफर्ससाठी WhatsApp चॅनल जॉईन करा</a>
   </div>
 
   <!-- सर्व मुख्य प्रॉडक्ट्स -->
-  <div class="grid">
+  <div id="digital-products" class="grid">
     <!-- Product 1: PSD Pack -->
     <div class="card">
       <div>
@@ -187,7 +206,7 @@
   </div>
 
   <!-- 🌸 महिलांसाठी खास ऑफर सेक्शन -->
-  <h2 class="section-title">🌸 महिलांसाठी खास सण व वाढदिवस ऑफर</h2>
+  <h2 id="women-offers" class="section-title">🌸 महिलांसाठी खास सण व वाढदिवस ऑफर</h2>
   <p class="section-subtitle">मर्यादित काळासाठी खास सवलत — घरगुती कार्यक्रमांसाठी (हळदी-कुंकू, बारसे, वाढदिवस) रेडी टू ऑर्डर!</p>
 
   <div class="grid">
@@ -256,7 +275,7 @@
   </section>
 
   <!-- 🎨 कस्टम डिझाईन आणि मदत सेक्शन (सगळ्यात शेवटी) -->
-  <section style="margin-top: 34px; padding: 20px; background: #1e293b; border-radius: 14px; border: 1px solid #334155;">
+  <section id="custom-design" style="margin-top: 34px; padding: 20px; background: #1e293b; border-radius: 14px; border: 1px solid #334155;">
     <h2 style="color: #f59e0b; text-align: center; margin-top: 0;">🎨 कस्टम डिझाईन आणि मदत</h2>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px;">
