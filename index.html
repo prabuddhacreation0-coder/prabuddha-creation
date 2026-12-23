@@ -173,7 +173,7 @@
     </div>
   </div>
 
-  <!-- 🌸 महिलांसाठी खास ऑफर सेक्शन (समान डिझाईनमध्ये) -->
+  <!-- 🌸 महिलांसाठी खास ऑफर सेक्शन -->
   <h2 class="section-title">🌸 महिलांसाठी खास सण व वाढदिवस ऑफर</h2>
   <p class="section-subtitle">मर्यादित काळासाठी खास सवलत — घरगुती कार्यक्रमांसाठी (हळदी-कुंकू, बारसे, वाढदिवस) रेडी टू ऑर्डर!</p>
 
@@ -217,76 +217,88 @@
       </div>
     </div>
   </div>
-  <!-- 👗 फॅशन व शॉपिंग कलेक्शन सेक्शन -->
-<section style="margin-top: 30px; padding: 20px; background: #1e293b; border-radius: 14px; border: 1px solid #334155;">
-  <h2 style="color: #f472b6; text-align: center; margin-top: 0;">👗 फॅशन व शॉपिंग कलेक्शन (Saree, Dress & More)</h2>
-  <p style="color: #cbd5e1; text-align: center; font-size: 0.95rem; margin-bottom: 20px;">
-    सुंदर साड्या, ड्रेसेस आणि ट्रेन्डिंग कलेक्शन घरबसल्या ऑर्डर करा!
-  </p>
 
-  <!-- प्रॉडक्ट ग्रिड -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+  <!-- 👗 फॅशन व शॉपिंग कलेक्शन सेक्शन (Meesho-style Filter) -->
+  <section style="margin-top: 34px; padding: 20px; background: #1e293b; border-radius: 14px; border: 1px solid #334155;">
+    <h2 style="color: #f472b6; text-align: center; margin-top: 0;">👗 फॅशन व शॉपिंग कलेक्शन</h2>
+    <p style="color: #cbd5e1; text-align: center; font-size: 0.95rem; margin-bottom: 16px;">
+      तुम्हाला हवी असलेली कॅटेगरी निवडा आणि सुंदर साड्या व ड्रेसेस घरबसल्या ऑर्डर करा!
+    </p>
 
-    <!-- प्रॉडक्ट १ (उदा. साडी) -->
-    <div style="background: #0f172a; padding: 15px; border-radius: 12px; border: 1px solid #475569; display: flex; flex-direction: column; justify-content: space-between;">
-      <div>
-        <!-- साडीचा फोटो (तुमच्या GitHub वर अपलोड केलेल्या फोटोचे नाव इथे टाका) -->
-        <img src="saree1.jpg" alt="Saree 1" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
-        
-        <h3 style="color: #f8fafc; margin: 0 0 6px; font-size: 1.1rem;">✨ पारंपारिक पैठणी / सिल्क साडी (कोड: #S01)</h3>
-        <p style="color: #94a3b8; font-size: 0.88rem; margin: 0 0 10px;">
-          मऊ कापड, आकर्षक बॉर्डर आणि ब्लाऊज पीससह उपलब्ध.
-        </p>
-      </div>
-
-      <div>
-        <p style="color: #38bdf8; font-size: 1.15rem; font-weight: bold; margin: 0 0 12px;">
-          किंमत: ₹799
-        </p>
-
-        <!-- या साडीची Razorpay पेमेंट लिंक -->
-        <a href="या_साडीची_RAZORPAY_लिंक" target="_blank" style="display: block; text-align: center; background: #10b981; color: #0f172a; font-weight: bold; padding: 10px; border-radius: 8px; text-decoration: none; margin-bottom: 8px;">
-          💳 आत्ताच खरेदी करा (Razorpay)
-        </a>
-
-        <!-- या साडीचा पत्ता/ऑर्डर Google Form लिंक -->
-        <a href="तुमच्या_SHOPPING_GOOGLE_FORM_ची_लिंक" target="_blank" style="display: block; text-align: center; background: #f472b6; color: #0f172a; font-weight: bold; padding: 10px; border-radius: 8px; text-decoration: none;">
-          📝 पत्ता व ऑर्डर फॉर्म भरा
-        </a>
-      </div>
+    <!-- कॅटेगरी टॅब्स (Meesho सारखे बटन्स) -->
+    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+      <button type="button" onclick="filterFashion('all', this)" class="fashion-tab" style="padding: 8px 18px; border-radius: 20px; border: none; background: #f472b6; color: #0f172a; font-weight: bold; cursor: pointer;">
+        सर्व (All)
+      </button>
+      <button type="button" onclick="filterFashion('saree', this)" class="fashion-tab" style="padding: 8px 18px; border-radius: 20px; border: 1px solid #f472b6; background: #0f172a; color: #f8fafc; font-weight: bold; cursor: pointer;">
+        साड्या (Sarees)
+      </button>
+      <button type="button" onclick="filterFashion('dress', this)" class="fashion-tab" style="padding: 8px 18px; border-radius: 20px; border: 1px solid #f472b6; background: #0f172a; color: #f8fafc; font-weight: bold; cursor: pointer;">
+        ड्रेसेस (Dresses)
+      </button>
     </div>
 
-    <!-- प्रॉडक्ट २ (उदा. ड्रेस) -->
-    <div style="background: #0f172a; padding: 15px; border-radius: 12px; border: 1px solid #475569; display: flex; flex-direction: column; justify-content: space-between;">
-      <div>
-        <!-- ड्रेसचा फोटो -->
-        <img src="dress1.jpg" alt="Dress 1" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
-        
-        <h3 style="color: #f8fafc; margin: 0 0 6px; font-size: 1.1rem;">🌸 डिझायनर कुर्ती / ड्रेस सेट (कोड: #D01)</h3>
-        <p style="color: #94a3b8; font-size: 0.88rem; margin: 0 0 10px;">
-          सर्व साईज (S, M, L, XL) मध्ये उपलब्ध. सण व समारंभासाठी उत्तम.
-        </p>
+    <!-- प्रॉडक्ट ग्रिड -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+
+      <!-- साडी १ -->
+      <div class="fashion-item saree" style="background: #0f172a; padding: 15px; border-radius: 12px; border: 1px solid #475569; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <img src="saree1.jpg" alt="Saree 1" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
+          <h3 style="color: #f8fafc; margin: 0 0 6px; font-size: 1.05rem;">✨ पारंपारिक पैठणी / सिल्क साडी (कोड: #S01)</h3>
+          <p style="color: #94a3b8; font-size: 0.85rem; margin: 0 0 10px;">मऊ कापड, आकर्षक बॉर्डर आणि ब्लाऊज पीससह उपलब्ध.</p>
+        </div>
+        <div>
+          <p style="color: #38bdf8; font-size: 1.15rem; font-weight: bold; margin: 0 0 10px;">किंमत: ₹799</p>
+          <a href="RAZORPAY_LINK_S01" target="_blank" style="display: block; text-align: center; background: #10b981; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none; margin-bottom: 8px;">💳 आत्ताच खरेदी करा (Razorpay)</a>
+          <a href="SHOPPING_GOOGLE_FORM_LINK" target="_blank" style="display: block; text-align: center; background: #f472b6; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none;">📝 पत्ता व ऑर्डर फॉर्म भरा</a>
+        </div>
       </div>
 
-      <div>
-        <p style="color: #38bdf8; font-size: 1.15rem; font-weight: bold; margin: 0 0 12px;">
-          किंमत: ₹599
-        </p>
-
-        <!-- या ड्रेसची Razorpay पेमेंट लिंक -->
-        <a href="या_ड्रेसची_RAZORPAY_लिंक" target="_blank" style="display: block; text-align: center; background: #10b981; color: #0f172a; font-weight: bold; padding: 10px; border-radius: 8px; text-decoration: none; margin-bottom: 8px;">
-          💳 आत्ताच खरेदी करा (Razorpay)
-        </a>
-
-        <!-- या ड्रेसचा पत्ता/ऑर्डर Google Form लिंक -->
-        <a href="तुमच्या_SHOPPING_GOOGLE_FORM_ची_लिंक" target="_blank" style="display: block; text-align: center; background: #f472b6; color: #0f172a; font-weight: bold; padding: 10px; border-radius: 8px; text-decoration: none;">
-          📝 पत्ता व ऑर्डर फॉर्म भरा
-        </a>
+      <!-- साडी २ -->
+      <div class="fashion-item saree" style="background: #0f172a; padding: 15px; border-radius: 12px; border: 1px solid #475569; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <img src="saree2.jpg" alt="Saree 2" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
+          <h3 style="color: #f8fafc; margin: 0 0 6px; font-size: 1.05rem;">✨ सिल्क पार्टीवेअर साडी (कोड: #S02)</h3>
+          <p style="color: #94a3b8; font-size: 0.85rem; margin: 0 0 10px;">लग्न व सणांसाठी सुंदर रंगसंगती आणि डिझाईन.</p>
+        </div>
+        <div>
+          <p style="color: #38bdf8; font-size: 1.15rem; font-weight: bold; margin: 0 0 10px;">किंमत: ₹899</p>
+          <a href="RAZORPAY_LINK_S02" target="_blank" style="display: block; text-align: center; background: #10b981; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none; margin-bottom: 8px;">💳 आत्ताच खरेदी करा (Razorpay)</a>
+          <a href="SHOPPING_GOOGLE_FORM_LINK" target="_blank" style="display: block; text-align: center; background: #f472b6; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none;">📝 पत्ता व ऑर्डर फॉर्म भरा</a>
+        </div>
       </div>
+
+      <!-- ड्रेस १ -->
+      <div class="fashion-item dress" style="background: #0f172a; padding: 15px; border-radius: 12px; border: 1px solid #475569; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <img src="dress1.jpg" alt="Dress 1" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
+          <h3 style="color: #f8fafc; margin: 0 0 6px; font-size: 1.05rem;">🌸 डिझायनर कुर्ती / ड्रेस सेट (कोड: #D01)</h3>
+          <p style="color: #94a3b8; font-size: 0.85rem; margin: 0 0 10px;">सर्व साईज (S, M, L, XL) मध्ये उपलब्ध. सण व समारंभासाठी उत्तम.</p>
+        </div>
+        <div>
+          <p style="color: #38bdf8; font-size: 1.15rem; font-weight: bold; margin: 0 0 10px;">किंमत: ₹599</p>
+          <a href="RAZORPAY_LINK_D01" target="_blank" style="display: block; text-align: center; background: #10b981; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none; margin-bottom: 8px;">💳 आत्ताच खरेदी करा (Razorpay)</a>
+          <a href="SHOPPING_GOOGLE_FORM_LINK" target="_blank" style="display: block; text-align: center; background: #f472b6; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none;">📝 पत्ता व ऑर्डर फॉर्म भरा</a>
+        </div>
+      </div>
+
+      <!-- ड्रेस २ -->
+      <div class="fashion-item dress" style="background: #0f172a; padding: 15px; border-radius: 12px; border: 1px solid #475569; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <img src="dress2.jpg" alt="Dress 2" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
+          <h3 style="color: #f8fafc; margin: 0 0 6px; font-size: 1.05rem;">🌸 अनारकली लॉन्ग ड्रेस (कोड: #D02)</h3>
+          <p style="color: #94a3b8; font-size: 0.85rem; margin: 0 0 10px;">साईज: S, M, L, XL, XXL उपलब्ध.</p>
+        </div>
+        <div>
+          <p style="color: #38bdf8; font-size: 1.15rem; font-weight: bold; margin: 0 0 10px;">किंमत: ₹699</p>
+          <a href="RAZORPAY_LINK_D02" target="_blank" style="display: block; text-align: center; background: #10b981; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none; margin-bottom: 8px;">💳 आत्ताच खरेदी करा (Razorpay)</a>
+          <a href="SHOPPING_GOOGLE_FORM_LINK" target="_blank" style="display: block; text-align: center; background: #f472b6; color: #0f172a; font-weight: bold; padding: 9px; border-radius: 8px; text-decoration: none;">📝 पत्ता व ऑर्डर फॉर्म भरा</a>
+        </div>
+      </div>
+
     </div>
-
-  </div>
-</section>
+  </section>
 
   <!-- 🎨 कस्टम डिझाईन आणि मदत सेक्शन (सगळ्यात शेवटी) -->
   <section style="margin-top: 34px; padding: 20px; background: #1e293b; border-radius: 14px; border: 1px solid #334155;">
@@ -383,6 +395,28 @@
   function closePreview() {
     document.getElementById("previewModal").classList.add("hidden");
     document.getElementById("previewImg").src = "";
+  }
+
+  // Meesho-style Fashion Category Filter
+  function filterFashion(category, btn) {
+    const items = document.querySelectorAll('.fashion-item');
+    items.forEach(item => {
+      if (category === 'all' || item.classList.contains(category)) {
+        item.style.display = 'flex';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    const buttons = document.querySelectorAll('.fashion-tab');
+    buttons.forEach(b => {
+      b.style.background = '#0f172a';
+      b.style.color = '#f8fafc';
+      b.style.border = '1px solid #f472b6';
+    });
+    btn.style.background = '#f472b6';
+    btn.style.color = '#0f172a';
+    btn.style.border = 'none';
   }
 </script>
 
